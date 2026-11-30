@@ -1,0 +1,30 @@
+# directory	run	gain of the DST (TPCPRM type0)	used in
+I5_run2447-2468	2447	s5	s5 check
+I5_run2447-2468	2447	s4	s5 fit input
+I5_run2447-2468	2451	s5	s5 check
+I5_run2447-2468	2451	s4	s5 fit input
+I5_run2447-2468	2452	s4	s5 fit input
+I5_run2447-2468	2454	s5	s5 check
+I5_run2447-2468	2454	s4	s5 fit input
+I5_run2447-2468	2458	s5	s5 check
+I5_run2447-2468	2458	s4	s5 fit input
+I5_run2447-2468	2460	s4	s5 fit input
+I5_run2447-2468	2462	s4	s5 fit input
+I5_run2447-2468	2463	s4	s5 fit input
+I5_run2447-2468	2465	s4	s5 fit input
+I5_run2447-2468	2468	s4	s5 fit input
+I6_run2485-2546	2486	s4	s5 fit input
+I7b_run2599-2634	2612	s4	s5 fit input
+I7b_run2599-2634	2618	s4	s5 fit input
+I7b_run2599-2634	2623	s4	s5 fit input
+I7b_run2599-2634	2626	s4	s5 fit input
+I7b_run2599-2634	2629	s4	s5 fit input
+I7b_run2599-2634	2632	s4	s5 fit input
+I8_run2647-2655	2648	s4	s5 fit input
+I8_run2647-2655	2651	s4	s5 fit input
+I8_run2647-2655	2652	s4	s5 fit input
+I8_run2647-2655	2655	s4	s5 fit input
+I9_run2680-2806	2684	s4	s5 fit input
+I9_run2680-2806	2689	s4	s5 fit input
+I9_run2680-2806	2692	s4	s5 fit input
+I9_run2680-2806	2697	s4	s5 fit input
