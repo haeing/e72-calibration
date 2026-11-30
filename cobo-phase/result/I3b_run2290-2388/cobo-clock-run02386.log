@@ -1,0 +1,20 @@
+
+Info in <TCanvas::Print>: pdf file result/cobo-check/cobo-clock-run02386.pdf has been created using the current canvas
+cobo 0 step scan: p1 = 19.9, jump = 4.33905
+cobo 0 fit: p0 = -78.8918, p1 = 19.9
+cobo 1 step scan: p1 = 18.7, jump = 4.43707
+cobo 1 fit: p0 = -80.674, p1 = 18.5687
+cobo 2 step scan: p1 = 18.5, jump = 4.48908
+cobo 2 fit: p0 = -81.9243, p1 = 18.5053
+cobo 3 step scan: p1 = -31.45, jump = 4.50112
+cobo 3 fit: p0 = -82.6824, p1 = -31.4885
+cobo 4 step scan: p1 = -11.9, jump = 4.3286
+cobo 4 fit: p0 = -78.7019, p1 = -11.9
+cobo 5 step scan: p1 = 17.7, jump = 4.43005
+cobo 5 fit: p0 = -80.5464, p1 = 17.7
+cobo 6 step scan: p1 = 17.5, jump = 4.32569
+cobo 6 fit: p0 = -78.9517, p1 = 17.5069
+cobo 7 step scan: p1 = 18.3, jump = 4.67283
+cobo 7 fit: p0 = -84.9605, p1 = 18.3
+Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-check/cobo-clock-run02386.pdf
+Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-check/cobo-clock-run02386.pdf and file closed
