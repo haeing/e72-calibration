@@ -1,20 +1,20 @@
 
-Info in <TCanvas::Print>: pdf file result/cobo-check/cobo-clock-run02264.pdf has been created using the current canvas
-cobo 0 step scan: p1 = 1.55, jump = 2.19059
-cobo 0 fit: p0 = -40.0891, p1 = 1.50599
-cobo 1 step scan: p1 = 5.35, jump = 2.25184
-cobo 1 fit: p0 = -40.9426, p1 = 6.29228
-cobo 2 step scan: p1 = -10.1, jump = 2.11651
-cobo 2 fit: p0 = -38.482, p1 = -10.1
-cobo 3 step scan: p1 = -0.85, jump = 2.14885
-cobo 3 fit: p0 = -39.0701, p1 = -0.85
-cobo 4 step scan: p1 = -40.85, jump = 4.5983
-cobo 4 fit: p0 = -83.6051, p1 = -41.7679
-cobo 5 step scan: p1 = 17.7, jump = 4.21655
-cobo 5 fit: p0 = -76.6645, p1 = 17.7
-cobo 6 step scan: p1 = 17.9, jump = 4.19038
-cobo 6 fit: p0 = -76.1887, p1 = 17.9
-cobo 7 step scan: p1 = 19.1, jump = 4.14631
-cobo 7 fit: p0 = -77.8037, p1 = 19.5917
-Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-check/cobo-clock-run02264.pdf
-Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-check/cobo-clock-run02264.pdf and file closed
+Info in <TCanvas::Print>: pdf file result/cobo-phase/I3a_run2263-2287/cobo-clock-run02264.pdf has been created using the current canvas
+cobo 0 step scan: p1 = -0.05, jump = 2.07767
+cobo 0 fit: p0 = -37.7758, p1 = -0.05
+cobo 1 step scan: p1 = -13.9, jump = 2.29392
+cobo 1 fit: p0 = -41.2202, p1 = -14.0248
+cobo 2 step scan: p1 = -0.25, jump = 2.12538
+cobo 2 fit: p0 = -38.9315, p1 = -0.505499
+cobo 3 step scan: p1 = -0.85, jump = 2.38429
+cobo 3 fit: p0 = -43.3507, p1 = -0.85
+cobo 4 step scan: p1 = -40.85, jump = 4.66543
+cobo 4 fit: p0 = -74.0793, p1 = -41.6461
+cobo 5 step scan: p1 = 17.7, jump = 4.23751
+cobo 5 fit: p0 = -77.0456, p1 = 17.7
+cobo 6 step scan: p1 = 18.1, jump = 4.29644
+cobo 6 fit: p0 = -78.1171, p1 = 18.1
+cobo 7 step scan: p1 = 18.75, jump = 4.06016
+cobo 7 fit: p0 = -71.8427, p1 = 19.5053
+Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-phase/I3a_run2263-2287/cobo-clock-run02264.pdf
+Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-phase/I3a_run2263-2287/cobo-clock-run02264.pdf and file closed

@@ -1,20 +1,20 @@
 
-Info in <TCanvas::Print>: pdf file result/cobo-i7/cobo-clock-run02615.pdf has been created using the current canvas
-cobo 0 step scan: p1 = 11.5, jump = 4.1773
-cobo 0 fit: p0 = -76.1329, p1 = 11.51
-cobo 1 step scan: p1 = 19.7, jump = 4.39787
-cobo 1 fit: p0 = -79.9612, p1 = 19.7
-cobo 2 step scan: p1 = 19.5, jump = 4.61053
-cobo 2 fit: p0 = -84.1816, p1 = 19.5041
-cobo 3 step scan: p1 = 30.1, jump = 4.25824
-cobo 3 fit: p0 = -77.4225, p1 = 30.1
-cobo 4 step scan: p1 = 9.1, jump = 4.41533
-cobo 4 fit: p0 = -80.2787, p1 = 9.1
-cobo 5 step scan: p1 = 18.7, jump = 4.57077
-cobo 5 fit: p0 = -83.1048, p1 = 18.7
-cobo 6 step scan: p1 = 17.9, jump = 4.54756
-cobo 6 fit: p0 = -82.6829, p1 = 17.9
-cobo 7 step scan: p1 = 18.9, jump = 4.31977
-cobo 7 fit: p0 = -78.5412, p1 = 18.9
-Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-i7/cobo-clock-run02615.pdf
-Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-i7/cobo-clock-run02615.pdf and file closed
+Info in <TCanvas::Print>: pdf file result/cobo-phase/I7b_run2599-2634/cobo-clock-run02615.pdf has been created using the current canvas
+cobo 0 step scan: p1 = 11.5, jump = 4.08943
+cobo 0 fit: p0 = -74.521, p1 = 11.5104
+cobo 1 step scan: p1 = 19.7, jump = 4.27979
+cobo 1 fit: p0 = -77.8143, p1 = 19.7
+cobo 2 step scan: p1 = 19.5, jump = 4.40558
+cobo 2 fit: p0 = -80.4913, p1 = 19.5037
+cobo 3 step scan: p1 = 30.5, jump = 4.03426
+cobo 3 fit: p0 = -76.3523, p1 = 30.4962
+cobo 4 step scan: p1 = 9.1, jump = 4.16398
+cobo 4 fit: p0 = -75.7088, p1 = 9.1
+cobo 5 step scan: p1 = 18.7, jump = 4.32614
+cobo 5 fit: p0 = -78.6571, p1 = 18.7
+cobo 6 step scan: p1 = 18.1, jump = 4.55009
+cobo 6 fit: p0 = -81.5865, p1 = 18.5115
+cobo 7 step scan: p1 = 18.9, jump = 4.34108
+cobo 7 fit: p0 = -78.9287, p1 = 18.9
+Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-phase/I7b_run2599-2634/cobo-clock-run02615.pdf
+Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-phase/I7b_run2599-2634/cobo-clock-run02615.pdf and file closed

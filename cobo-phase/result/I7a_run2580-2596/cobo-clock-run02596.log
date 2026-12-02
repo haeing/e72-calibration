@@ -1,20 +1,20 @@
 
-Info in <TCanvas::Print>: pdf file result/cobo-check/cobo-clock-run02596.pdf has been created using the current canvas
-cobo 0 step scan: p1 = 12.3, jump = 4.13827
-cobo 0 fit: p0 = -75.2412, p1 = 12.3
-cobo 1 step scan: p1 = 19.9, jump = 4.33676
-cobo 1 fit: p0 = -78.8502, p1 = 19.9
-cobo 2 step scan: p1 = 19.5, jump = 4.24033
-cobo 2 fit: p0 = -77.1584, p1 = 19.5158
-cobo 3 step scan: p1 = 30.3, jump = 4.25873
-cobo 3 fit: p0 = -77.4315, p1 = 30.281
-cobo 4 step scan: p1 = 9.1, jump = 4.29472
-cobo 4 fit: p0 = -78.0858, p1 = 9.1
-cobo 5 step scan: p1 = 18.9, jump = 4.56106
-cobo 5 fit: p0 = -82.9284, p1 = 18.9
-cobo 6 step scan: p1 = 18.3, jump = 4.46863
-cobo 6 fit: p0 = -81.2477, p1 = 18.3
-cobo 7 step scan: p1 = 19.1, jump = 4.46566
-cobo 7 fit: p0 = -81.1937, p1 = 19.1
-Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-check/cobo-clock-run02596.pdf
-Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-check/cobo-clock-run02596.pdf and file closed
+Info in <TCanvas::Print>: pdf file result/cobo-phase/I7a_run2580-2596/cobo-clock-run02596.pdf has been created using the current canvas
+cobo 0 step scan: p1 = 11.7, jump = 4.01946
+cobo 0 fit: p0 = -73.0811, p1 = 11.7
+cobo 1 step scan: p1 = 19.9, jump = 4.27534
+cobo 1 fit: p0 = -77.7335, p1 = 19.9
+cobo 2 step scan: p1 = 19.5, jump = 4.28851
+cobo 2 fit: p0 = -79.4436, p1 = 19.4985
+cobo 3 step scan: p1 = 30.3, jump = 4.29671
+cobo 3 fit: p0 = -78.3985, p1 = 30.4816
+cobo 4 step scan: p1 = 9.1, jump = 4.50528
+cobo 4 fit: p0 = -81.9141, p1 = 9.1
+cobo 5 step scan: p1 = 18.9, jump = 4.33963
+cobo 5 fit: p0 = -78.9024, p1 = 18.9
+cobo 6 step scan: p1 = 18.3, jump = 4.20614
+cobo 6 fit: p0 = -76.4752, p1 = 18.3
+cobo 7 step scan: p1 = 18.9, jump = 4.21207
+cobo 7 fit: p0 = -76.583, p1 = 18.9
+Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-phase/I7a_run2580-2596/cobo-clock-run02596.pdf
+Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-phase/I7a_run2580-2596/cobo-clock-run02596.pdf and file closed

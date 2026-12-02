@@ -1,20 +1,20 @@
 
-Info in <TCanvas::Print>: pdf file result/param-check/cobo-clock-run02489.pdf has been created using the current canvas
-cobo 0 step scan: p1 = 20.9, jump = 4.37432
-cobo 0 fit: p0 = -79.5332, p1 = 20.9
-cobo 1 step scan: p1 = 19.1, jump = 4.59103
-cobo 1 fit: p0 = -83.4733, p1 = 19.1
-cobo 2 step scan: p1 = 19.3, jump = 4.26293
-cobo 2 fit: p0 = -77.5078, p1 = 19.3
-cobo 3 step scan: p1 = 9.5, jump = 4.43257
-cobo 3 fit: p0 = -80.9383, p1 = 9.5046
-cobo 4 step scan: p1 = 27.9, jump = 4.40822
-cobo 4 fit: p0 = -80.1495, p1 = 27.9
-cobo 5 step scan: p1 = 18.7, jump = 4.36805
-cobo 5 fit: p0 = -79.4192, p1 = 18.7
-cobo 6 step scan: p1 = 18.5, jump = 4.39845
-cobo 6 fit: p0 = -80.2823, p1 = 18.5054
-cobo 7 step scan: p1 = 19.3, jump = 4.25033
-cobo 7 fit: p0 = -78.5809, p1 = 19.4973
-Info in <TCanvas::Print>: Current canvas added to pdf file result/param-check/cobo-clock-run02489.pdf
-Info in <TCanvas::Print>: Current canvas added to pdf file result/param-check/cobo-clock-run02489.pdf and file closed
+Info in <TCanvas::Print>: pdf file result/cobo-phase/I6_run2485-2546/cobo-clock-run02489.pdf has been created using the current canvas
+cobo 0 step scan: p1 = 20.9, jump = 4.40172
+cobo 0 fit: p0 = -80.0312, p1 = 20.9
+cobo 1 step scan: p1 = 19.1, jump = 3.10982
+cobo 1 fit: p0 = -56.5422, p1 = 19.1
+cobo 2 step scan: p1 = 19.3, jump = 3.99519
+cobo 2 fit: p0 = -72.6399, p1 = 19.3
+cobo 3 step scan: p1 = 9.5, jump = 3.18954
+cobo 3 fit: p0 = -57.9917, p1 = 9.55487
+cobo 4 step scan: p1 = 10.1, jump = 2.23835
+cobo 4 fit: p0 = -40.6972, p1 = 10.1
+cobo 5 step scan: p1 = 18.7, jump = 3.21485
+cobo 5 fit: p0 = -58.4518, p1 = 18.7
+cobo 6 step scan: p1 = 18.7, jump = 3.08945
+cobo 6 fit: p0 = -56.1719, p1 = 18.7
+cobo 7 step scan: p1 = 19.3, jump = 2.57777
+cobo 7 fit: p0 = -49.3052, p1 = 19.7962
+Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-phase/I6_run2485-2546/cobo-clock-run02489.pdf
+Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-phase/I6_run2485-2546/cobo-clock-run02489.pdf and file closed
