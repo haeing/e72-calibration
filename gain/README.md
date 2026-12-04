@@ -1,19 +1,15 @@
-# TPC gain calibration
+# TPC gain (pad by pad)
 
-Pad gain (TPCPRM type0) so that the MIP pion cluster dE MPV of every pad is 200, from DstTPCK18HelixTracking.
-Final gain = s5 (= r0): TPCParam_e72_20260626 -> s4 (`gain-update.py`) -> s5 (`gain-update-iter.py`).
+Pad gain (TPCPRM type0 p1, CDeltaE = (adc - p0) * p1) so that the MIP pion cluster dE MPV of every pad is 200, from DstTPCK18HelixTracking.
 
-- `physics-padgain-k18.cc`: MIP cluster dE per pad of one run
-- `padgain-draw.cc`: draws `gain-run<run>_<gain>.pdf` (page 1 values, page 2 MIP selection, MPV map, MPV distribution)
-- `gain-group.cc`: combined MPV per pad of a set of runs (`gain-group-<label>.{pdf,root,txt}`)
-- `gain-update.py` (s4), `gain-update-iter.py` (s5)
+Final parameters: `TPCParam_e72_run<first>_<last>` (2025: s5 = r0, 2026 Nov: s2), conf `analyzer_e72_calib_<first>_<last>_r0.conf`.
 
-`result/<init>_run<first>-<last>/`: `_s4` = measured with the s4 gain (input of s5, 25 runs, MPV 194), `_s5` = with the final gain (2447 2451 2454 2458, MPV 200.1).
-`result/all/gain-group-all25_s4`: all 25 runs combined. `result/runs.txt`: runs and gains.
+- `physics-padgain-k18.cc`: MIP cluster dE per pad of one run (|p| window, default 0.20-1.00 GeV/c; MIP pions 0.35-0.58)
+- `gain-group.cc`: combined MPV per pad of a set of runs (txt: padid layer row entries mpv mpv_err)
+- `gain-update.py` (2025 s4), `gain-update-iter.py` (2025 s5, 2026 s2): new gain from the measured MPV
+- `gain-map-draw.cc`: per set of runs a pad map and MPV vs pad id
+  - `result/gain-mpv-2025.pdf`: MIP pions with the final 2025 gain, all 31 runs and per init (input `result/mpv-2025/`)
+  - `result/gain-mpv-2026.pdf`: MIP pions with the final 2026 Nov gain, all 20 runs and per init (input `result/mpv-2026/`)
+- `gain-map-compare.cc`: `result/gain-map-2025-2026.pdf`, gain p1 of all pads, 2025 vs 2026 Nov
 
-PDF and ROOT files are in `/gpfs/group/had/sks/Users/haein/data/JPARC2025Nov_root/gain/<dir>/` (linked here); the s4 fit inputs (gain 20260626, 26 runs) are in `s4-fit-input_20260626/` there.
-
-```
-root -l -b -q -e ".L padgain-draw.cc+" -e 'padgain_draw("", "/gpfs/group/had/sks/Users/haein/data/JPARC2025Nov_root/gain")'
-root -l -b -q -e ".L gain-group.cc+" -e 'gain_group("2447,2451,2454,2458", "I5-4runs_s5", "s5", "result/I5_run2447-2468")'
-```
+PDF and ROOT files are in `/gpfs/group/had/sks/Users/haein/data/JPARC2025Nov_root/gain/` (linked here).

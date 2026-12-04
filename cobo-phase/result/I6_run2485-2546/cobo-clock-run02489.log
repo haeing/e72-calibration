@@ -1,20 +1,20 @@
 
 Info in <TCanvas::Print>: pdf file result/cobo-phase/I6_run2485-2546/cobo-clock-run02489.pdf has been created using the current canvas
-cobo 0 step scan: p1 = 20.9, jump = 4.40172
-cobo 0 fit: p0 = -80.0312, p1 = 20.9
-cobo 1 step scan: p1 = 19.1, jump = 3.10982
-cobo 1 fit: p0 = -56.5422, p1 = 19.1
-cobo 2 step scan: p1 = 19.3, jump = 3.99519
-cobo 2 fit: p0 = -72.6399, p1 = 19.3
-cobo 3 step scan: p1 = 9.5, jump = 3.18954
-cobo 3 fit: p0 = -57.9917, p1 = 9.55487
-cobo 4 step scan: p1 = 10.1, jump = 2.23835
-cobo 4 fit: p0 = -40.6972, p1 = 10.1
-cobo 5 step scan: p1 = 18.7, jump = 3.21485
-cobo 5 fit: p0 = -58.4518, p1 = 18.7
-cobo 6 step scan: p1 = 18.7, jump = 3.08945
-cobo 6 fit: p0 = -56.1719, p1 = 18.7
-cobo 7 step scan: p1 = 19.3, jump = 2.57777
-cobo 7 fit: p0 = -49.3052, p1 = 19.7962
+cobo 0 step scan: p1 = 20.9, jump = 4.52051
+cobo 0 fit: p0 = -82.191, p1 = 20.9
+cobo 1 step scan: p1 = 19.1, jump = 3.52827
+cobo 1 fit: p0 = -64.1504, p1 = 19.1
+cobo 2 step scan: p1 = 19.3, jump = 4.4035
+cobo 2 fit: p0 = -80.0637, p1 = 19.3
+cobo 3 step scan: p1 = 9.5, jump = 3.71287
+cobo 3 fit: p0 = -67.528, p1 = 9.50408
+cobo 4 step scan: p1 = 10.1, jump = 1.81661
+cobo 4 fit: p0 = -33.0293, p1 = 10.1
+cobo 5 step scan: p1 = 18.7, jump = 3.49403
+cobo 5 fit: p0 = -63.5277, p1 = 18.7
+cobo 6 step scan: p1 = 18.7, jump = 3.44918
+cobo 6 fit: p0 = -62.7123, p1 = 18.7
+cobo 7 step scan: p1 = 19.3, jump = 3.23992
+cobo 7 fit: p0 = -58.9077, p1 = 19.3
 Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-phase/I6_run2485-2546/cobo-clock-run02489.pdf
 Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-phase/I6_run2485-2546/cobo-clock-run02489.pdf and file closed

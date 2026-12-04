@@ -198,7 +198,8 @@ void DrawMipPionCutLines(double pmin, double pmax, double dedx_min, double dedx_
 
 void physics_padgain_k18(int runnumber, const char* data_subdir = "lambda-s2", const char* dst = "DstTPCK18HelixTracking",
                          const char* save_subdir = "padgain-s2", Long64_t max_entries = -1,
-                         double pion_conv = 7388.11){ // pion band of the MIP selection; the dE/dx window scales with pion_conv / 7388.11
+                         double pion_conv = 7388.11, // pion band of the MIP selection; the dE/dx window scales with pion_conv / 7388.11
+                         double pmin = 0.20, double pmax = 1.00){ // |p/z| window of the MIP pions (0.35-0.58 GeV/c: Bethe within 1 % of the minimum)
   gROOT->SetBatch(kTRUE);
   gStyle->SetOptStat(0);
   string dir = Form("/gpfs/group/had/sks/Users/haein/data/JPARC2025Nov_root/%s", data_subdir);
@@ -224,8 +225,8 @@ void physics_padgain_k18(int runnumber, const char* data_subdir = "lambda-s2", c
   const double pid_xmax = 2.0;
   const double pid_ymin = 0.0;
   const double pid_ymax = 400.0;
-  const double pion_mip_pmin = 0.20;
-  const double pion_mip_pmax = 1.00;
+  const double pion_mip_pmin = pmin;
+  const double pion_mip_pmax = pmax;
   const double pion_mip_dedx_min = 10.0 * pion_conv / 7388.11;
   const double pion_mip_dedx_max = 35.0 * pion_conv / 7388.11;
 

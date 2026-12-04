@@ -1,0 +1,21 @@
+
+Info in <TCanvas::Print>: pdf file result/cobo-phase/N2_run4381-4403/cobo-clock-run04392.pdf has been created using the current canvas
+cobo 0 step scan: p1 = 22.9, jump = 4.34816
+cobo 0 fit: p0 = -79.0574, p1 = 22.9
+cobo 1 step scan: p1 = -21.5, jump = 9.94585
+cobo 1 fit: p0 = -90.4169, p1 = -21.5452
+cobo 2 step scan: p1 = -40.05, jump = 3.18549
+cobo 2 fit: p0 = -57.9179, p1 = -40.05
+cobo 3 step scan: p1 = 23.3, jump = 3.60279
+cobo 3 fit: p0 = -65.5052, p1 = 23.3
+cobo 4 step scan: p1 = 20.9, jump = 4.69799
+cobo 4 fit: p0 = -85.4181, p1 = 20.9
+cobo 5 step scan: p1 = -30.65, jump = 4.22667
+cobo 5 fit: p0 = -76.8486, p1 = -30.65
+cobo 6 step scan: p1 = -11.7, jump = 5.9391
+cobo 6 fit: p0 = -107.984, p1 = -11.7
+cobo 7 step scan: p1 = 29.3, jump = 12.5024
+Warning in <TAxis::TAxis::SetRangeUser>: ulast > fXmax, fXmax is used
+cobo 7 fit: p0 = -227.316, p1 = 29.3
+Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-phase/N2_run4381-4403/cobo-clock-run04392.pdf
+Info in <TCanvas::Print>: Current canvas added to pdf file result/cobo-phase/N2_run4381-4403/cobo-clock-run04392.pdf and file closed
