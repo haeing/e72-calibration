@@ -6,13 +6,15 @@ True-K fraction f_K and BLC beam-track efficiency ε_BLC of the K-beam trigger, 
 
 Definitions, values and systematics: [wiki K-Beam-Normalization](https://github.com/haeing/e72-calibration/wiki/K-Beam-Normalization).
 
-- `kbeam-norm-factors.cc`: f_K, ε_BLC, f_K·ε_BLC and the K purity of the tracked sample
-  from one K18Tracking ROOT file (K window 3, 4, 6 σ around the K btof peak fitted in that run)
+- `kbeam-norm-factors.cc`: f_K, ε_BLC and f_K·ε_BLC from one K18Tracking ROOT file
+  (K window 3, 4, 6 σ around the K btof peak fitted in that run; BLC track matched to the
+  K-timed BH2 segment within |dx| < 8, 12, 20 mm, 12 mm nominal; previous tight selection
+  for comparison)
 - `result/run<run>.txt`: output for run 2448 (K-beam trigger = TRIG-A-PS, TriggerFlag seg 16)
   and run 2454 (TRIG-D-PS, seg 19)
 
 Input: `bin/K18Tracking` of the analyzer with `usr/UserK18Tracking.cc` (branches `trig_pat`, `btofAll`,
-`btofBh2MeanTime`, `ntK18`, `bh2Match`, `nhBh2Good`), files in
+`btofBh2Seg`, `btofBh2MeanTime`, `rkStatusBeam`, `xBh2`, `yBh2`, `ntK18`, `bh2Match`, `nhBh2Good`), files in
 `/gpfs/group/had/sks/Users/haein/data/JPARC2025Nov_root/beamcount_rawtdc/`.
 
 ```
