@@ -11,8 +11,11 @@
 //   e_BLC(tight) : previous selection, for comparison: exactly 1 BLC track,
 //           matched (|dx| < 8 mm) to the nearest good BH2 hit, exactly 1 good
 //           BH2 hit.
+// BH2 segment centers: include/BH2SegmentGeometry.hh of the analyzer (same table
+// as usr/UserK18Tracking.cc); add the analyzer include directory to the path.
 // Run:
-//   root -l -b -q -e ".L kbeam-norm-factors.cc+" -e "kbeam_norm_factors(\"run02448_K18Tracking.root\",16)"
+//   root -l -b -q -e 'gSystem->AddIncludePath("-I/group/had/sks/Users/haein/work/e72/ana/e72/include")' \
+//     -e ".L kbeam-norm-factors.cc+" -e "kbeam_norm_factors(\"run02448_K18Tracking.root\",16)"
 //   trigSeg: TriggerFlag segment of the K-beam trigger (19 = TRIG-D-PS from
 //   run 2454; 16 = TRIG-A-PS in run 2448)
 #include <TFile.h>
@@ -27,12 +30,11 @@
 #include <set>
 #include <vector>
 
+#include "BH2SegmentGeometry.hh"
+
 namespace {
-// BH2 segment x centers relative to the BH2 center [mm] (simulation DSIZE;
-// same table as usr/UserK18Tracking.cc). DCGEO BH2 is at x = y = 0.
-const Double_t kBh2SegCenter[15] = {
-  -101.44, -86.45, -72.13, -58.06, -43.67, -29.14, -14.65, -0.09,
-  14.56, 29.23, 43.86, 58.33, 72.81, 87.31, 101.74};
+// xBh2, yBh2 are global; DCGEO BH2 is at x = y = 0, so they are also relative
+// to the BH2 center as bh2seg::kCenter.
 const Double_t kBh2YHalf  = 50.;
 const Double_t kT0Half    = 5.;  // USER T0_Time
 const Double_t kNSig[3]   = {3., 4., 6.};
@@ -98,8 +100,8 @@ void kbeam_norm_factors(const char* file, Int_t trigSeg = 19)
           if (rkStatus->at(it) != 1 || TMath::Abs(yBh2->at(it)) >= kBh2YHalf)
             continue;
           for (auto s : kSegs) {
-            if (s < 0 || s >= 15) continue;
-            if (TMath::Abs(xBh2->at(it) - kBh2SegCenter[s]) < kDxWin[id]) {
+            if (s < 0 || s >= bh2seg::kNSeg) continue;
+            if (TMath::Abs(xBh2->at(it) - bh2seg::CenterX(s)) < kDxWin[id]) {
               match = true; break;
             }
           }

@@ -17,6 +17,10 @@ Input: `bin/K18Tracking` of the analyzer with `usr/UserK18Tracking.cc` (branches
 `btofBh2Seg`, `btofBh2MeanTime`, `rkStatusBeam`, `xBh2`, `yBh2`, `ntK18`, `bh2Match`, `nhBh2Good`), files in
 `/gpfs/group/had/sks/Users/haein/data/JPARC2025Nov_root/beamcount_rawtdc/`.
 
+BH2 segment centers come from the analyzer header `include/BH2SegmentGeometry.hh` (also used by
+`usr/UserK18Tracking.cc`), so add the analyzer include directory:
+
 ```
-root -l -b -q -e ".L kbeam-norm-factors.cc+" -e "kbeam_norm_factors(\"run02448_K18Tracking.root\",16)"
+root -l -b -q -e 'gSystem->AddIncludePath("-I/group/had/sks/Users/haein/work/e72/ana/e72/include")' \
+  -e ".L kbeam-norm-factors.cc+" -e "kbeam_norm_factors(\"run02448_K18Tracking.root\",16)"
 ```
