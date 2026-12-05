@@ -15,9 +15,13 @@
 // (also used by usr/UserK18Tracking.cc); add the analyzer include directory.
 // Run:
 //   root -l -b -q -e 'gSystem->AddIncludePath("-I/group/had/sks/Users/haein/work/e72/ana/e72/include")' \
-//     -e ".L kbeam-norm-factors.cc+" -e "kbeam_norm_factors(\"run02448_K18Tracking.root\",16)"
+//     -e ".L kbeam-norm-factors.cc+" -e "kbeam_norm_factors(\"run02448_K18Tracking.root\",16,\"run02448.pdf\")"
 //   trigSeg: TriggerFlag segment of the K-beam trigger (19 = TRIG-D-PS from
 //   run 2454; 16 = TRIG-A-PS in run 2448)
+//   pdf: figures (btof with the K fit and windows; dx of the best BLC track to
+//   the K-timed BH2 segment center with the dx windows; number of BLC tracks);
+//   empty = no figures. ROOT's own PDF output comes out squashed here, so the
+//   pages are drawn as EPS and joined with ghostscript (gs).
 #include <TFile.h>
 #include <TTree.h>
 #include <TMath.h>
@@ -26,6 +30,10 @@
 #include <TF1.h>
 #include <TTreeReader.h>
 #include <TTreeReaderValue.h>
+#include <TCanvas.h>
+#include <TLine.h>
+#include <TStyle.h>
+#include <TSystem.h>
 #include <cstdio>
 #include <set>
 #include <vector>
@@ -48,7 +56,8 @@ void Ratio(const char* name, Double_t n, Double_t d)
 }
 }
 
-void kbeam_norm_factors(const char* file, Int_t trigSeg = 19)
+void kbeam_norm_factors(const char* file, Int_t trigSeg = 19,
+                        const char* pdf = "")
 {
   TFile in(file);
   auto t = static_cast<TTree*>(in.Get("k18"));
@@ -61,6 +70,14 @@ void kbeam_norm_factors(const char* file, Int_t trigSeg = 19)
   hk.Fit("gaus", "Q0", "", hk.GetBinCenter(ib)-0.6, hk.GetBinCenter(ib)+0.6);
   const Double_t kPeak = hk.GetFunction("gaus")->GetParameter(1);
   const Double_t kSig  = hk.GetFunction("gaus")->GetParameter(2);
+
+  TH1D hBtof("hBtof", Form("K-beam trigger (seg %d);btofAll [ns];combinations / 0.1 ns",
+                            trigSeg), 200, -12., 8.);
+  t->Draw("btofAll>>hBtof", trig + Form("&&abs(btofBh2MeanTime)<%g", kT0Half), "goff");
+  TH1D hDx("hDx", Form("true K (%.0f#sigma);BLC x at BH2 - K-timed segment center [mm];events / mm",
+                       kNSig[1]), 80, -40., 40.);
+  TH1D hNt("hNt", Form("true K (%.0f#sigma);BLC tracks (rkStatusBeam = 1, |y| < 50 mm);events",
+                       kNSig[1]), 8, -0.5, 7.5);
 
   TTreeReader r(t);
   TTreeReaderValue<std::vector<Double_t>> trigPat(r, "trig_pat");
@@ -93,6 +110,22 @@ void kbeam_norm_factors(const char* file, Int_t trigSeg = 19)
       }
       if (kSegs.empty()) continue;
       ++nK[iw];
+      if (iw == 1) { // figures: nominal K window
+        Int_t nt = 0;
+        Double_t best = 1e9;
+        for (std::size_t it = 0; it < rkStatus->size(); ++it) {
+          if (rkStatus->at(it) != 1 || TMath::Abs(yBh2->at(it)) >= kBh2YHalf)
+            continue;
+          ++nt;
+          for (auto s : kSegs) {
+            if (s < 0 || s >= NumOfSegBH2) continue;
+            const Double_t dx = xBh2->at(it) - BH2SegCenter[s];
+            if (TMath::Abs(dx) < TMath::Abs(best)) best = dx;
+          }
+        }
+        hNt.Fill(nt);
+        if (nt > 0) hDx.Fill(best);
+      }
       if (tight) ++nKTight[iw];
       for (Int_t id = 0; id < 3; ++id) {
         Bool_t match = false;
@@ -122,4 +155,47 @@ void kbeam_norm_factors(const char* file, Int_t trigSeg = 19)
     Ratio("e_BLC(tight)", nKTight[iw], nK[iw]);
     Ratio("f_K*e_BLC (12 mm)", nKMatch[iw][1], nTrig);
   }
+
+  if (!pdf || !pdf[0]) return;
+  gStyle->SetOptStat(0);
+  TCanvas c("c", "", 800, 800);
+  c.SetCanvasSize(800, 800);
+  const TString base = TString(pdf).ReplaceAll(".pdf", "");
+  TString pages;
+  auto print = [&](Int_t i) {
+    const TString eps = Form("%s_p%d.eps", base.Data(), i);
+    c.Print(eps);
+    pages += " " + eps;
+  };
+  c.SetLeftMargin(0.14); c.SetRightMargin(0.05);
+  TLine l; l.SetLineStyle(2); l.SetLineWidth(2);
+  c.SetLogy();
+  hBtof.SetMinimum(0.5);
+  hBtof.Draw();
+  TF1 g("g", "gaus", kPeak - 1.5, kPeak + 1.5);
+  g.SetParameters(hk.GetFunction("gaus")->GetParameters());
+  g.SetParameter(0, g.GetParameter(0)*hBtof.GetBinWidth(1)/hk.GetBinWidth(1));
+  g.SetLineColor(kRed);
+  g.Draw("same");
+  l.SetLineColor(kRed);
+  for (Double_t sgn : {-1., 1.}) {
+    const Double_t x = kPeak + sgn*kNSig[1]*kSig;
+    l.DrawLine(x, 0.5, x, hBtof.GetMaximum());
+  }
+  print(1);
+  c.SetLogy(0);
+  hDx.Draw();
+  const Int_t col[3] = {kGreen+2, kRed, kBlue};
+  for (Int_t id = 0; id < 3; ++id) {
+    l.SetLineColor(col[id]);
+    for (Double_t sgn : {-1., 1.})
+      l.DrawLine(sgn*kDxWin[id], 0, sgn*kDxWin[id], hDx.GetMaximum());
+  }
+  print(2);
+  c.SetLogy();
+  hNt.SetMinimum(0.5);
+  hNt.Draw();
+  print(3);
+  gSystem->Exec(Form("gs -q -dNOPAUSE -dBATCH -dEPSCrop -sDEVICE=pdfwrite"
+                     " -sOutputFile=%s%s && rm -f%s", pdf, pages.Data(), pages.Data()));
 }

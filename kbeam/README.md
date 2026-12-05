@@ -10,6 +10,9 @@ Definitions, values and systematics: [wiki K-Beam-Normalization](https://github.
   (K window 3, 4, 6 σ around the K btof peak fitted in that run; BLC track matched to the
   K-timed BH2 segment within |dx| < 8, 12, 20 mm, 12 mm nominal; previous tight selection
   for comparison)
+- `result/run<run>.pdf`: figures (third argument; drawn as EPS and joined with ghostscript `gs`):
+  btof with the K fit and the 4σ window; dx of the BLC track nearest to the K-timed BH2 segment
+  center with the 8 / 12 / 20 mm windows; number of BLC tracks per true K
 - `result/run<run>.txt`: output for run 2448 (K-beam trigger = TRIG-A-PS, TriggerFlag seg 16)
   and run 2454 (TRIG-D-PS, seg 19)
 
@@ -22,5 +25,5 @@ BH2 segment centers come from `BH2SegCenter` in the analyzer `include/DetectorID
 
 ```
 root -l -b -q -e 'gSystem->AddIncludePath("-I/group/had/sks/Users/haein/work/e72/ana/e72/include")' \
-  -e ".L kbeam-norm-factors.cc+" -e "kbeam_norm_factors(\"run02448_K18Tracking.root\",16)"
+  -e ".L kbeam-norm-factors.cc+" -e "kbeam_norm_factors(\"run02448_K18Tracking.root\",16,\"result/run02448.pdf\")"
 ```
