@@ -1,0 +1,17 @@
+/gpfs/group/had/sks/Users/haein/data/JPARC2025Nov_root/beamcount_rawtdc/run02454_K18Tracking.root  trigSeg 19  N_trig 11997
+ K peak -5.744 ns, sigma 0.235 ns
+ K window 3 sigma: |btof-(-5.744)| < 0.705 ns
+  f_K                                    10626 /     11997 = 0.8857 +- 0.0029
+  e_BLC                                   9343 /     10626 = 0.8793 +- 0.0032
+  f_K*e_BLC                               9343 /     11997 = 0.7788 +- 0.0038
+  p_trk                                   9343 /      9759 = 0.9574 +- 0.0020
+ K window 4 sigma: |btof-(-5.744)| < 0.940 ns
+  f_K                                    10668 /     11997 = 0.8892 +- 0.0029
+  e_BLC                                   9364 /     10668 = 0.8778 +- 0.0032
+  f_K*e_BLC                               9364 /     11997 = 0.7805 +- 0.0038
+  p_trk                                   9364 /      9759 = 0.9595 +- 0.0020
+ K window 6 sigma: |btof-(-5.744)| < 1.410 ns
+  f_K                                    10689 /     11997 = 0.8910 +- 0.0028
+  e_BLC                                   9372 /     10689 = 0.8768 +- 0.0032
+  f_K*e_BLC                               9372 /     11997 = 0.7812 +- 0.0038
+  p_trk                                   9372 /      9759 = 0.9603 +- 0.0020
