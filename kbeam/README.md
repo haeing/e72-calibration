@@ -17,7 +17,7 @@ Input: `bin/K18Tracking` of the analyzer with `usr/UserK18Tracking.cc` (branches
 `btofBh2Seg`, `btofBh2MeanTime`, `rkStatusBeam`, `xBh2`, `yBh2`, `ntK18`, `bh2Match`, `nhBh2Good`), files in
 `/gpfs/group/had/sks/Users/haein/data/JPARC2025Nov_root/beamcount_rawtdc/`.
 
-BH2 segment centers come from the analyzer header `include/BH2SegmentGeometry.hh` (also used by
+BH2 segment centers come from `BH2SegCenter` in the analyzer `include/DetectorID.hh` (also used by
 `usr/UserK18Tracking.cc`), so add the analyzer include directory:
 
 ```
