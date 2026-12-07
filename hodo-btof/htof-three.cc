@@ -51,6 +51,7 @@
 #include <TGraph.h>
 #include <TCanvas.h>
 #include <TLatex.h>
+#include <TLine.h>
 #include <TStyle.h>
 #include <TSystem.h>
 #include <TMath.h>
@@ -179,6 +180,10 @@ void htof_three(const char* htofFile, const char* k18File, const char* htofPrm,
   std::vector<Ev> evs;
   TH1D hOcc("hOcc", "HTOF hits of events with the selected beam particle;HTOF segment;Counts",
             NumOfSegHTOF, -0.5, NumOfSegHTOF - 0.5);
+  // selection plots: all BHT entries (window around kPeakNominal), and the HTOF
+  // time of the beam segment hit (window around its peak)
+  TH1D hSelT("hSelT", "BHT entries;t_{BHT} - t_{BH2} [ns];Counts", 400, kPeakNominal - 10., kPeakNominal + 10.);
+  TH1D hSelH("hSelH", "HTOF hit in the beam segment;t_{HTOF} - t_{BH2} [ns];Counts", 400, -10., 10.);
   {
     TFile f(htofFile);
     auto t = static_cast<TTree*>(f.Get("btof"));
@@ -194,6 +199,7 @@ void htof_three(const char* htofFile, const char* k18File, const char* htofPrm,
       Int_t nk = 0, np = 0, iK = -1, iP = -1;
       for (std::size_t i = 0; i < s1->size(); ++i) {
         const Double_t b = 0.5*(ctU->at(i) + ctD->at(i)) - ct0->at(0);
+        hSelT.Fill(b);
         if (TMath::Abs(b - kPeakNominal) < kKWin) { ++nk; iK = i; }
         if (C && TMath::Abs(b) < kPiWin) { ++np; iP = i; }
       }
@@ -220,6 +226,7 @@ void htof_three(const char* htofFile, const char* k18File, const char* htofPrm,
       e.yB = e.hasK18 ? it->second.yB : -9999.f;
       e.tH = 0.5*(e.tHU + e.tHD);
       if (TMath::IsNaN(e.tH) || TMath::IsNaN(e.tB) || TMath::IsNaN(e.tT)) continue;
+      if (isK) hSelH.Fill(e.tH - e.tB);
       evs.push_back(e);
     }
   }
@@ -437,6 +444,22 @@ void htof_three(const char* htofFile, const char* k18File, const char* htofPrm,
   auto print = [&]() { const TString eps = Form("%s_p%d.eps", out, ip++); c.Print(eps); pages += " " + eps; };
   c.SetLeftMargin(0.13);
   hOcc.SetFillColor(kAzure-9); hOcc.Draw("hist"); print();
+  {
+    // selection windows (red lines)
+    Double_t hp0 = 0.;
+    for (auto& kvp : hPeak) { hp0 = kvp.second; break; }
+    for (auto* hp : {&hSelT, &hSelH}) {
+      const Double_t c0 = hp == &hSelT ? kPeakNominal : hp0;
+      const Double_t w = hp == &hSelT ? kKWin : kHWin;
+      c.SetLogy();
+      hp->SetMinimum(0.5); hp->SetMaximum(5.*hp->GetMaximum());
+      hp->Draw("hist");
+      TLine l; l.SetLineColor(kRed); l.SetLineWidth(2); l.SetLineStyle(2);
+      l.DrawLine(c0 - w, 0.5, c0 - w, hp->GetMaximum()); l.DrawLine(c0 + w, 0.5, c0 + w, hp->GetMaximum());
+      print();
+      c.SetLogy(0);
+    }
+  }
   {
     // pair time differences, segment-pair means removed
     TH1D ha("ha", "BH2 - BHT;t_{BH2} - t_{BHT} [ns];Counts", 160, -1.2, 1.2);

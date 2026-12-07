@@ -60,8 +60,13 @@ into the times (0.01 ns per 1 % at 0.7 GeV/c).
   trigger).
   - Analyzer: `bin/BtofHtof` (`UserBtofHtof.cc`, BtofCheck + HTOF), with the refit BH2
     walk.
-  - Events: one BHT entry in the pion peak, one BH2 on time, one HTOF hit in the beam
-    segment.
+  - Events:
+    - one BH2 hit, with MeanTime in T0_Time (−5 to 5 ns);
+    - exactly one BHT entry within ±0.8 ns of the pion peak of t_BHT − t_BH2;
+    - exactly one HTOF hit in the beam segment, with t_HTOF − t_BH2 within ±2.5 ns of
+      its peak;
+    - segment pairs with ≥ 30 events.
+    - The windows are drawn on pages 2–3 of the PDFs.
 - **HTOF:** the analysis HDPRM has no HTOF calibration. The TDC offsets and ADC
   pedestal/MIP of `HodoParam_0` are applied, and the walk of the beam segment is fitted
   on the mean time (as for BH2).
