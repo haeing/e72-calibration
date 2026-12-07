@@ -1,0 +1,11 @@
+# HS-off pion beam, three counters (htof-three.cc), one HTOF beam segment per line
+# pair time differences with segment-pair means removed, 3-sigma cores (same events):
+#   s12 = sigma(BH2-BHT), s23 = sigma(HTOF-BH2), s13 = sigma(HTOF-BHT)
+#   BH2^2 = (s12^2 + s23^2 - s13^2)/2, BHT^2 = (s12^2 + s13^2 - s23^2)/2, HTOF^2 = (s23^2 + s13^2 - s12^2)/2  [ns]
+#run	HTOFseg	Counts	s12	s23	s13	BH2	BHT	HTOF
+02570	19	48660	0.1921	0.2040	0.2615	0.0712	0.1784	0.1912
+02570	20	20701	0.1994	0.2008	0.2610	0.0773	0.1838	0.1853
+02581	19	31495	0.2454	0.2064	0.3064	0.0669	0.2361	0.1953
+02581	20	27994	0.2539	0.2029	0.3090	0.0712	0.2437	0.1900
+02589	19	75659	0.2570	0.2078	0.3182	0.0632	0.2491	0.1980
+02589	20	69428	0.2654	0.2031	0.3184	0.0718	0.2555	0.1900

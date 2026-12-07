@@ -1,0 +1,6 @@
+# HTOF beam-through segments 19-19: 78496 kaon, 0 TRIG-C pion events
+#HTOF seg	nK	nPi	p0	p1	p2	d(K-pi)	kaon peak HTOF-BH2 before	after walk	sigma after
+19	78496	0	2.57482	-0.11450	2.48613	0.0000	0.0663	0.0474	0.2364
+# three counters, kaons (n 75659): sigma(BH2-BHT) 0.2570 sigma(HTOF-BH2) 0.2078 cov -0.003998 sigma(HTOF-BHT) 0.3182
+# pair widths -> sigma_BH2 0.0632 sigma_BHT 0.2491 sigma_HTOF 0.1980
+# BH2 (ctU - ctD)/2 vs track y at BH2: seg n slope[ns/mm] sigma(rest)
