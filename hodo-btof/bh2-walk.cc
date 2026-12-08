@@ -29,7 +29,7 @@
 // several periods and beam momenta can be fitted together.
 // Run:
 //   root -l -b -q 'bh2-walk.cc+("files.txt", "bh2walk_735_5",
-//      "param/HDPHC/HodoPHCParam_02293", "offset_735_5.txt", "run_offsets_btof2.tsv")'
+//      "param/HDPHC/HodoPHCParam_02293", "offset_735_5.txt", "run_offsets_btof.tsv")'
 #include <TFile.h>
 #include <TTree.h>
 #include <TTreeReader.h>

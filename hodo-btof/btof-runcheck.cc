@@ -28,7 +28,6 @@
 
 namespace {
 const Double_t kT0Half = 5.;
-const Double_t kOnTime = 1.5;
 const Int_t    kTrigC  = 18;
 Bool_t Peak(TH1D* h, Double_t lo, Double_t hi, Double_t w, Double_t& m, Double_t& s,
             Double_t& e, Double_t minN)
@@ -47,7 +46,8 @@ Bool_t Peak(TH1D* h, Double_t lo, Double_t hi, Double_t w, Double_t& m, Double_t
 }
 
 void btof_runcheck(const char* file, const char* offsetTxt, const char* out,
-                   Double_t minK = 300.)
+                   Double_t minK = 300.,
+                   Double_t kOnTime = 1.5)  // [ns] TRIG-C: |BH2 MeanTime| of the trigger particle
 {
   std::vector<Double_t> shift(NumOfSegBHT, 0.);
   {

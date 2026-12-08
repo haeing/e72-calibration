@@ -50,7 +50,6 @@
 
 namespace {
 const Double_t kT0Half  = 5.;   // USER T0_Time
-const Double_t kOnTime  = 1.5;  // [ns] TRIG-C: BH2 MeanTime of the trigger particle
 const Int_t    kTrigC   = 18;   // TriggerFlag segment of TRIG-C-PS
 const Double_t kKWin    = 0.75; // [ns]
 const Double_t kPiWin   = 1.0;  // [ns]
@@ -81,7 +80,8 @@ Bool_t Peak(TH1D* h, Double_t lo, Double_t hi, Double_t w, Double_t& m, Double_t
 }
 
 void bht_offset(const char* fileList, const char* out, const char* prmIn,
-                Long64_t maxEvPerRun = 300000)
+                Long64_t maxEvPerRun = 300000,
+                Double_t kOnTime = 1.5)  // [ns] TRIG-C: |BH2 MeanTime| of the trigger particle
 {
   std::vector<Pair> pairs;
   std::ifstream fl(fileList);

@@ -4,7 +4,7 @@
 //
 // Input
 //  - bin/BtofHtof tree "btof" (usr/UserBtofHtof.cc; BHT, BH2, HTOF times),
-//    run with the final BHT offsets (btof3) and BH2 walk (bh2walk).
+//    run with the final BHT offsets (btof) and BH2 walk (bh2walk).
 //  - bin/K18Tracking tree "k18" of the same run (optional, "" to skip),
 //    joined by event number: delta = dp/p0 and the track position at BH2.
 //  - an HDPRM with the HTOF TDC offsets and ADC pedestal / MIP (HodoParam_0):

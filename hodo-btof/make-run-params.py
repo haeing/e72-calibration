@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Per-run BHT time offsets (BH2 is the reference and is not changed).
 
-  shift(run, seg) = S(period, seg) + c(run)
+  shift(run, seg) = P(period) + S(period, seg) + c(run)
+    P(period)     : coarse BHT shift of a period whose BHT timing is far off
+                    (735_8: -2.8 ns); its BtofCheck is run with it, so S and c
+                    are measured after P
     S(period, seg): bht-offset.cc of the period (kaon peak of each BHT segment
                     to the common kaon peak, plus the period TRIG-C pion shift)
     c(run)        : kaon peak of the run after S (btof-runcheck.cc) to
@@ -9,7 +12,8 @@
     D(period)     : kaon - TRIG-C pion of the period, mean over its runs with a
                     TRIG-C pion error < 0.05 ns (at least 3 runs); otherwise the
                     value of the beam momentum.
-  A run without a kaon peak takes c of the nearest run of the same period.
+  A run without a kaon peak (or with a kaon peak wider than 0.5 ns) takes c of
+  the nearest run of the same period.
 
 Writes, for each run:
   <analyzer>/param/HDPRM/HodoParam_<tag>_run0NNNN   (BHT TDC p0 -> p0 - shift/p1)
@@ -25,13 +29,40 @@ Usage: make-run-params.py <tag> <offsetDir> <checkDir> <out> [prmIn] [hdphc]
 import csv, glob, os, re, statistics, sys
 
 A = '/home/had/haein/work/e72/ana/e72'
-RUNS = '/home/had/haein/work/git/tpc-calib/physics-runs/runs.tsv'
+# run table (run, mom, list); RUNS_TSV for another set, e.g. runs-n26-735.tsv
+RUNS = os.environ.get('RUNS_TSV', '/home/had/haein/work/git/tpc-calib/physics-runs/runs.tsv')
+# suffix of the runlist, run table and output directory names (another run set)
+SFX = os.environ.get('OUT_SUFFIX', '')
 DATA = '/gpfs/group/had/sks/Users/haein/data/JPARC2025Nov_root'
 RANGES = ['2263_2287', '2290_2388', '2408_2441', '2448_2468', '2485_2546',
           '2580_2596', '2599_2634', '2647_2655', '2680_2806', '3748_3782']
-D_MOM = {'715': -5.45, '735': -5.16, '755': -4.92}  # fallback kaon - pion [ns]
+# Nov 2026 beam time: base confs (r0)
+RANGES_N26 = ['4292_4372', '4405_4537', '4541_4626']
+D_MOM = {'715': -5.45, '735': -5.135, '755': -4.92}  # fallback kaon - pion [ns]
+# periods whose TRIG-C pions are biased: before run 2373 (trigger setting
+# changed, TRIG-D added) the TRIG-C pion is 0.1 ns late, while the K18 beam
+# momentum is the same; D of the beam momentum is used (735: mean of 735_4,
+# 735_5, 735_6 and 735_8)
+D_FIX = {'E72Physics_735_1': -5.135, 'E72Physics_735_2': -5.135,
+         'E72Physics_735_3': -5.135}
 # periods without their own bht-offset.cc result use this period's S
 S_FROM = {'E72Physics_715_2': 'E72Physics_715_1'}
+# coarse BHT shift [ns] (HDPRM HodoParam_btofpre_<period>)
+PRE = {'E72Physics_735_8': -2.8,
+       # Nov 2026 beam time (HodoParam_btofpre_n26)
+       'N26_735_1': -2.95, 'N26_735_2': -2.95, 'N26_735_3': -2.95,
+       'N26_735_4': -2.95, 'N26_735_5': -2.95}
+
+
+def base_conf(run):
+    r = conf_range(run)
+    if r:
+        return f'analyzer_e72_calib_{r}_r2.conf'
+    for r in RANGES_N26:
+        a, b = map(int, r.split('_'))
+        if a <= run <= b:
+            return f'analyzer_e72_calib_{r}_r0.conf'
+    return None
 
 
 def conf_range(run):
@@ -58,7 +89,7 @@ def read_check(path):
     t = open(path).read().split()
     v = [float(x) for x in t[1:]]
     # before: v[0:9], after: v[9:18] = mean rms n kAll kSig pi piErr piSig nPi
-    return {'k': v[12], 'pi_b': v[5], 'pi': v[14], 'pi_err': v[15],
+    return {'k': v[12], 'k_sig': v[13], 'pi_b': v[5], 'pi': v[14], 'pi_err': v[15],
             'npi': v[17]}
 
 
@@ -67,7 +98,7 @@ def main():
     prm_in = sys.argv[5] if len(sys.argv) > 5 else f'{A}/param/HDPRM/HodoParam_tpchit_test'
     phc = sys.argv[6] if len(sys.argv) > 6 else None
     meta = {}
-    for r in csv.DictReader(open(RUNS), delimiter='\t'):
+    for r in csv.DictReader((l for l in open(RUNS) if not l.startswith('#')), delimiter='\t'):
         meta[int(r['run'])] = r
     prm_lines = open(prm_in).read().split('\n')
     rows = []
@@ -75,7 +106,7 @@ def main():
     for run in sorted(meta):
         by_period.setdefault(meta[run]['list'], []).append(run)
     head = open(f'{A}/runmanager/runlist/btofcheck-physics.yml').read().split('RUN:')[0]
-    head = head.replace(f'{DATA}/btofcheck', f'{DATA}/btofcheck-{tag}')
+    head = head.replace(f'{DATA}/btofcheck', f'{DATA}/btofcheck-{tag}{SFX}')
     yml = [head + f'# per-run BHT offsets ({tag}), BH2 not changed\nRUN:\n']
     skipped = []
     for period, runs in by_period.items():
@@ -94,7 +125,9 @@ def main():
         good = [c['k'] - c['pi'] for c in chk.values()
                 if c['k'] < -1 and c['pi'] > -50 and c['pi_err'] < 0.05]
         D = statistics.mean(good) if len(good) >= 3 else D_MOM[mom]
-        cval = {r: D - c['k'] for r, c in chk.items() if c['k'] < -1}
+        D = D_FIX.get(period, D)
+        # a kaon peak much wider than 0.25 ns is a failed fit (few kaons in the tree)
+        cval = {r: D - c['k'] for r, c in chk.items() if c['k'] < -1 and c['k_sig'] < 0.5}
         for r in runs:
             if r in cval:
                 c = cval[r]; how = 'kaon'
@@ -104,7 +137,7 @@ def main():
             else:
                 skipped.append((r, period, 'no kaon peak in the period'))
                 continue
-            shift = {s: S.get(s, 0.) + c for s in range(63)}
+            shift = {s: PRE.get(period, 0.) + S.get(s, 0.) + c for s in range(63)}
             name = f'HodoParam_{tag}_run{r:05d}'
             with open(f'{A}/param/HDPRM/{name}', 'w') as o:
                 for line in prm_lines:
@@ -115,7 +148,7 @@ def main():
                         line = '%s\t%s\t%s\t%s\t%s\t%.10g\t%.10g' % (
                             t[0], t[1], t[2], t[3], t[4], p0 - shift[seg]/p1, p1)
                     o.write(line + '\n')
-            base = f'{A}/param/conf/analyzer_e72_calib_{conf_range(r)}_r2.conf'
+            base = f'{A}/param/conf/{base_conf(r)}'
             conf = f'analyzer_e72_{tag}_run{r:05d}.conf'
             txt = re.sub(r'^(HDPRM:\s*).*$', r'\g<1>../HDPRM/' + name,
                          open(base).read(), flags=re.M)
@@ -128,9 +161,9 @@ def main():
                          ck['pi'] if ck else float('nan'),
                          (ck['pi'] + c) if ck and ck['pi'] > -50 else float('nan'),
                          ck['pi_err'] if ck else float('nan')))
-    open(f'{A}/runmanager/runlist/btofcheck-{tag}.yml', 'w').write(''.join(yml))
-    os.makedirs(f'{DATA}/btofcheck-{tag}/fig', exist_ok=True)
-    with open(f'{out}/run_offsets_{tag}.tsv', 'w') as o:
+    open(f'{A}/runmanager/runlist/btofcheck-{tag}{SFX}.yml', 'w').write(''.join(yml))
+    os.makedirs(f'{DATA}/btofcheck-{tag}{SFX}/fig', exist_ok=True)
+    with open(f'{out}/run_offsets_{tag}{SFX}.tsv', 'w') as o:
         o.write('#run\tperiod\tD(K-pi)\tK_run(after period S)\tc(run)\thow\t'
                 'piC(after S)\tpiC(after S+c)\tpiCErr\n')
         for r in rows:
