@@ -1,0 +1,1 @@
+Run 2454 (735 MeV/c), : K peak -5.151 ns, sigma 0.222 ns; trig 11997, true K 10666 (f_K 0.8891), with BLC track 9937 (eps_BLC 0.9317)
