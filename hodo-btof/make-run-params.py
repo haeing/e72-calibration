@@ -29,11 +29,10 @@ Usage: make-run-params.py <tag> <offsetDir> <checkDir> <out> [prmIn] [hdphc]
 import csv, glob, os, re, statistics, sys
 
 A = '/home/had/haein/work/e72/ana/e72'
-# run table (run, mom, list); RUNS_TSV for another set, e.g. runs-n26-735.tsv
-RUNS = os.environ.get('RUNS_TSV', '/home/had/haein/work/git/tpc-calib/physics-runs/runs.tsv')
+# run table (run, mom, list) of all beam times; runs of periods without offsets are skipped
+RUNS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'runs.tsv')
 # suffix of the runlist, run table and output directory names (another run set)
-SFX = os.environ.get('OUT_SUFFIX', '')
-DATA = '/gpfs/group/had/sks/Users/haein/data/JPARC2025Nov_root'
+DATA = '/gpfs/group/had/sks/Users/haein/data/JPARC2025Nov_root/hodo-btof'
 RANGES = ['2263_2287', '2290_2388', '2408_2441', '2448_2468', '2485_2546',
           '2580_2596', '2599_2634', '2647_2655', '2680_2806', '3748_3782']
 # Nov 2026 beam time: base confs (r0)
@@ -106,7 +105,8 @@ def main():
     for run in sorted(meta):
         by_period.setdefault(meta[run]['list'], []).append(run)
     head = open(f'{A}/runmanager/runlist/btofcheck-physics.yml').read().split('RUN:')[0]
-    head = head.replace(f'{DATA}/btofcheck', f'{DATA}/btofcheck-{tag}{SFX}')
+    # the BtofCheck outputs with the final parameters go straight into DATA
+    head = re.sub(r'(?m)^(  (root|fig):\s+).*$', lambda m: m.group(1) + DATA, head)
     yml = [head + f'# per-run BHT offsets ({tag}), BH2 not changed\nRUN:\n']
     skipped = []
     for period, runs in by_period.items():
@@ -161,9 +161,8 @@ def main():
                          ck['pi'] if ck else float('nan'),
                          (ck['pi'] + c) if ck and ck['pi'] > -50 else float('nan'),
                          ck['pi_err'] if ck else float('nan')))
-    open(f'{A}/runmanager/runlist/btofcheck-{tag}{SFX}.yml', 'w').write(''.join(yml))
-    os.makedirs(f'{DATA}/btofcheck-{tag}{SFX}/fig', exist_ok=True)
-    with open(f'{out}/run_offsets_{tag}{SFX}.tsv', 'w') as o:
+    open(f'{A}/runmanager/runlist/btofcheck-{tag}.yml', 'w').write(''.join(yml))
+    with open(f'{out}/run_offsets_{tag}.tsv', 'w') as o:
         o.write('#run\tperiod\tD(K-pi)\tK_run(after period S)\tc(run)\thow\t'
                 'piC(after S)\tpiC(after S+c)\tpiCErr\n')
         for r in rows:

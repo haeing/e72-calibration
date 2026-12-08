@@ -27,7 +27,7 @@
 #include <string>
 
 void btof_runsummary(const char* dir, const char* fitList, const char* outBase,
-                     const char* runsTsv = "/home/had/haein/work/git/tpc-calib/physics-runs/runs.tsv")
+                     const char* runsTsv = "/home/had/haein/work/git/e72-calibration/hodo-btof/runs.tsv")
 {
   // contiguous run ranges of one beam momentum
   struct Range { Int_t mom, r0, r1; };

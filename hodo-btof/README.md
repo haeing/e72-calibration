@@ -11,6 +11,10 @@ Time resolution of BHT / BH2 / HTOF (HS off, three counters):
 [wiki: Hodoscope-Time-Resolution](https://github.com/haeing/e72-calibration/wiki/Hodoscope-Time-Resolution)
 (`htof-three.cc`, `UserBtofHtof.cc`, `result/resolution/hsoff/`).
 
+Data: `/gpfs/group/had/sks/Users/haein/data/JPARC2025Nov_root/hodo-btof/` holds the final
+outputs only: `run0NNNN_BtofCheck.root` with the per-run parameters (225 runs),
+`run0NNNN_BtofHtof.root` (HS off, 2570/2581/2589) and the PDF files (linked here).
+
 ## Parameters
 
 | what | file (analyzer `param/`) | from |
@@ -20,7 +24,7 @@ Time resolution of BHT / BH2 / HTOF (HS off, three counters):
 | conf per run | `conf/analyzer_e72_btof_run0NNNN.conf` (r2 conf with these HDPRM and HDPHC) | `make-run-params.py` |
 
 shift(run, BHT seg) = P(period) + S(period, seg) + c(run). The periods are the run lists of
-`tpc-calib/physics-runs/runs.tsv`. The table of c(run) is `result/run_offsets_btof.tsv`.
+`runs.tsv` (run, beam momentum, run list; all beam times). The table of c(run) is `result/run_offsets_btof.tsv`.
 
 ## Why
 
@@ -47,7 +51,7 @@ shift(run, BHT seg) = P(period) + S(period, seg) + c(run). The periods are the r
 - **Nov 2026 beamtime (735 MeV/c only):** the BHT timing is off by +2.95 ns and the BH2
   MeanTime is at +1.4 ns, so P = −2.95 ns (`HodoParam_btofpre_n26`) and the on-time
   window is ±2.5 ns (`kOnTime` argument of `bht-offset.cc` and `btof-runcheck.cc`).
-  The runs and lists N26_735_1–5 are in `runs-n26-735.tsv`; base confs
+  The run lists are N26_735_1–5 in `runs.tsv`; base confs
   `analyzer_e72_calib_*_r0.conf`. D is measured per list where at least 3 runs have a TRIG-C
   pion peak, otherwise the 735 value −5.135 ns.
 
@@ -73,9 +77,8 @@ root -l -b -q -e "$INC" -e '.L bht-offset.cc+' \
 root -l -b -q -e "$INC" -e '.L btof-runcheck.cc+' \
   -e 'btof_runcheck("run02290_BtofCheck.root", "offset_735_2.txt", "chk/run02290.chk")'
 python3 make-run-params.py btof <offsetDir> chk <out> param/HDPRM/HodoParam_tpchit_test HodoPHCParam_bh2walk
-# Nov 2026: RUNS_TSV=runs-n26-735.tsv OUT_SUFFIX=-n26 python3 make-run-params.py ...
 root -l -b -q -e '.L btof-runsummary.cc+' \
-  -e 'btof_runsummary("chk", "fit_runs.txt", "btof_runs", "physics-runs/runs.tsv,runs-n26-735.tsv")'
+  -e 'btof_runsummary("chk", "fit_runs.txt", "btof_runs")'
 ```
 
 ## Status
@@ -89,7 +92,7 @@ Checked by rerunning the analyzer with the per-run confs (185 runs,
 - Kaon peak RMS over the BHT segments: median 0.080 → 0.015 ns.
 - Kaon btof against BH2 dE: flat within 0.09 ns.
 - 735_8: TRIG-C pion −0.08 to +0.04 ns, kaon RMS over segments 0.07 → 0.01 ns.
-- Nov 2026, 735 MeV/c (40 runs, `result/run_offsets_btof-n26.tsv`): D = −5.135 (735_1, 735_2:
+- Nov 2026, 735 MeV/c (40 runs): D = −5.135 (735_1, 735_2:
   too few TRIG-C pions per run, the Nov 2025 value), −5.167, −5.149, −5.135 ns (735_3–5).
   Kaon peak −5.127 to −5.173 ns in all runs with a kaon fit, TRIG-C pion −0.001 ± 0.022 ns
   (19 runs with error < 0.05 ns), kaon RMS over segments median 0.011 ns.
