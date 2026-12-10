@@ -53,6 +53,16 @@ PRE = {'E72Physics_735_8': -2.8,
        'N26_735_4': -2.95, 'N26_735_5': -2.95}
 
 
+def channel_map(run):
+    # channel map of the beam time (the base confs all have the Apr 2026 one;
+    # HTOF ADC channels differ, BHT and BH2 do not)
+    if run <= 2900:
+        return 'channel_map_e72_run01916_03044.xml'
+    if run <= 3800:
+        return 'channel_map_e72_run03642_04112.xml'
+    return 'channel_map_e72_run04292_05000.xml'
+
+
 def base_conf(run):
     r = conf_range(run)
     if r:
@@ -60,7 +70,7 @@ def base_conf(run):
     for r in RANGES_N26:
         a, b = map(int, r.split('_'))
         if a <= run <= b:
-            return f'analyzer_e72_calib_{r}_r0.conf'
+            return f'analyzer_e72_calib_{r}.conf'
     return None
 
 
@@ -152,6 +162,9 @@ def main():
             conf = f'analyzer_e72_{tag}_run{r:05d}.conf'
             txt = re.sub(r'^(HDPRM:\s*).*$', r'\g<1>../HDPRM/' + name,
                          open(base).read(), flags=re.M)
+            txt = re.sub(r'^(CMAP:\s*).*$', r'\g<1>../CMAP/' + channel_map(r), txt, flags=re.M)
+            # K-beam selection window of the beam momentum (UserK18Tracking kbeam* branches)
+            txt = re.sub(r'^(USER:\s*).*$', r'\g<1>../USER/UserParam_e72_kbeam_' + mom, txt, flags=re.M)
             if phc:
                 txt = re.sub(r'^(HDPHC:\s*).*$', r'\g<1>../HDPHC/' + phc, txt, flags=re.M)
             open(f'{A}/param/conf/{conf}', 'w').write(txt)

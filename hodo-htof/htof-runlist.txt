@@ -1,0 +1,330 @@
+# HTOF calibration (htof-param.py) run list per beam time
+# status: used        = in the current HodoParam_htof_<tag> (Hodoscope + DstTPCHelixHTOF done)
+#         dst-on-disk = K18 helix DST on disk (dir), needs Hodoscope + DstTPCHelixHTOF only
+#         need-dst    = no K18 helix DST on disk: raw staging + K18 helix tracking needed first
+# beam-time candidates: all E72Physics runs (LH2 and empty), plus Beam / KBeam runs of Apr 2026
+# (Apr 2026 has only 9 runs in total); events from param-e72 tables/scaler.tsv; dir under JPARC2025Nov_root/
+
+# nov2025: 254 runs; used 25, dst-on-disk 34, need-dst 195
+#run	mom	type	target	events	status	dir
+2263	735	E72Physics	LH2	437006	need-dst	-
+2264	735	E72Physics	LH2	216647	need-dst	-
+2266	735	E72Physics	LH2	17400	need-dst	-
+2267	735	E72Physics	LH2	1022091	need-dst	-
+2268	735	E72Physics	LH2	1525642	need-dst	-
+2269	735	E72Physics	LH2	761	need-dst	-
+2270	735	E72Physics	LH2	1005495	need-dst	-
+2271	735	E72Physics	LH2	635229	need-dst	-
+2272	735	E72Physics	LH2	1032672	need-dst	-
+2274	735	E72Physics	LH2	8058	need-dst	-
+2275	735	E72Physics	LH2	1058391	need-dst	-
+2276	735	E72Physics	LH2	958921	need-dst	-
+2278	735	E72Physics	LH2	292219	need-dst	-
+2279	735	E72Physics	LH2	1280206	need-dst	-
+2280	735	E72Physics	LH2	2123966	need-dst	-
+2281	735	E72Physics	LH2	1512972	need-dst	-
+2282	735	E72Physics	LH2	1202072	need-dst	-
+2283	735	E72Physics	LH2	1544679	need-dst	-
+2284	735	E72Physics	LH2	1003472	dst-on-disk	production-final
+2285	735	E72Physics	LH2		need-dst	-
+2286	735	E72Physics	LH2		need-dst	-
+2287	735	E72Physics	LH2		need-dst	-
+2290	735	E72Physics	LH2	1851020	dst-on-disk	production-final
+2291	735	E72Physics	LH2	1329304	need-dst	-
+2292	735	E72Physics	LH2	1116355	need-dst	-
+2293	735	E72Physics	LH2	133506	need-dst	-
+2294	735	E72Physics	LH2	123427	need-dst	-
+2295	735	E72Physics	LH2	999286	need-dst	-
+2296	735	E72Physics	LH2	908774	need-dst	-
+2297	735	E72Physics	LH2	899305	need-dst	-
+2298	735	E72Physics	LH2	918655	need-dst	-
+2299	735	E72Physics	LH2	941356	need-dst	-
+2300	735	E72Physics	LH2	820369	need-dst	-
+2304	735	E72Physics	LH2	1055700	need-dst	-
+2305	735	E72Physics	LH2	910660	need-dst	-
+2306	735	E72Physics	LH2	276991	need-dst	-
+2309	735	E72Physics	LH2	475230	need-dst	-
+2311	735	E72Physics	LH2	488692	need-dst	-
+2312	735	E72Physics	LH2	458271	need-dst	-
+2313	735	E72Physics	LH2	547584	need-dst	-
+2314	735	E72Physics	LH2	472555	need-dst	-
+2315	735	E72Physics	LH2	454842	need-dst	-
+2316	735	E72Physics	LH2	466582	need-dst	-
+2317	735	E72Physics	LH2	453592	need-dst	-
+2318	735	E72Physics	LH2	469836	need-dst	-
+2321	735	E72Physics	LH2	549453	need-dst	-
+2322	735	E72Physics	LH2	527227	need-dst	-
+2323	735	E72Physics	LH2	534341	need-dst	-
+2324	735	E72Physics	LH2	508118	need-dst	-
+2327	735	E72Physics	LH2	77931	need-dst	-
+2329	735	E72Physics	LH2	500229	need-dst	-
+2331	735	E72Physics	LH2	177408	need-dst	-
+2333	735	E72Physics	LH2	231533	need-dst	-
+2336	735	E72Physics	LH2	569409	need-dst	-
+2337	735	E72Physics	LH2	347244	need-dst	-
+2339	735	E72Physics	LH2	437130	need-dst	-
+2341	735	E72Physics	LH2	347116	need-dst	-
+2343	735	E72Physics	LH2	15778	need-dst	-
+2344	735	E72Physics	LH2	665303	need-dst	-
+2346	735	E72Physics	LH2	10422	need-dst	-
+2347	735	E72Physics	LH2	674058	need-dst	-
+2349	735	E72Physics	LH2	402593	need-dst	-
+2351	735	E72Physics	LH2	1079799	need-dst	-
+2352	735	E72Physics	LH2	1162036	need-dst	-
+2354	735	E72Physics	LH2	1066590	need-dst	-
+2355	735	E72Physics	LH2	1082625	need-dst	-
+2356	735	E72Physics	LH2	1000349	need-dst	-
+2357	735	E72Physics	LH2	461777	need-dst	-
+2359	735	E72Physics	LH2	1107705	need-dst	-
+2360	735	E72Physics	LH2	556586	need-dst	-
+2361	735	E72Physics	LH2	1279935	need-dst	-
+2362	735	E72Physics	LH2	1108775	need-dst	-
+2363	735	E72Physics	LH2	249577	need-dst	-
+2364	735	E72Physics	LH2	1304121	need-dst	-
+2365	735	E72Physics	LH2	295305	need-dst	-
+2366	735	E72Physics	LH2	791358	need-dst	-
+2368	735	E72Physics	LH2	1086046	need-dst	-
+2369	735	E72Physics	LH2	1207897	need-dst	-
+2370	735	E72Physics	LH2	1047056	need-dst	-
+2372	735	E72Physics	LH2	1044771	need-dst	-
+2373	735	E72Physics	LH2	1023698	need-dst	-
+2374	735	E72Physics	LH2	739069	need-dst	-
+2376	735	E72Physics	LH2	34010	need-dst	-
+2377	735	E72Physics	LH2	999622	need-dst	-
+2378	735	E72Physics	LH2	1034911	need-dst	-
+2379	735	E72Physics	LH2	1039797	need-dst	-
+2380	735	E72Physics	LH2	734705	need-dst	-
+2382	735	E72Physics	LH2	342543	dst-on-disk	lambda-s1
+2383	735	E72Physics	LH2	642827	dst-on-disk	lambda-s2
+2384	735	E72Physics	LH2	6783	need-dst	-
+2385	735	E72Physics	LH2	969115	need-dst	-
+2386	735	E72Physics	LH2	1494215	need-dst	-
+2387	735	E72Physics	LH2		need-dst	-
+2388	735	E72Physics	LH2	124621	need-dst	-
+2408	735	E72Physics	LH2	647930	dst-on-disk	production-r0
+2409	735	E72Physics	LH2	1860438	need-dst	-
+2410	735	E72Physics	LH2	834467	need-dst	-
+2411	735	E72Physics	LH2	706091	need-dst	-
+2412	735	E72Physics	LH2	702429	need-dst	-
+2413	735	E72Physics	LH2	785221	need-dst	-
+2414	735	E72Physics	LH2	778050	need-dst	-
+2415	735	E72Physics	LH2	768194	need-dst	-
+2416	735	E72Physics	LH2	729127	need-dst	-
+2417	735	E72Physics	LH2	684692	need-dst	-
+2418	735	E72Physics	LH2	688406	need-dst	-
+2419	735	E72Physics	LH2	749305	need-dst	-
+2420	735	E72Physics	LH2	679658	need-dst	-
+2421	735	E72Physics	LH2	319126	dst-on-disk	production-r0
+2423	735	E72Physics	LH2	676102	need-dst	-
+2424	735	E72Physics	LH2	687497	need-dst	-
+2425	735	E72Physics	LH2	668645	need-dst	-
+2426	735	E72Physics	LH2	648785	need-dst	-
+2427	735	E72Physics	LH2	705999	need-dst	-
+2428	735	E72Physics	LH2	91533	need-dst	-
+2429	735	E72Physics	LH2	4875	need-dst	-
+2431	735	E72Physics	LH2	694704	need-dst	-
+2432	735	E72Physics	LH2	333112	dst-on-disk	production-r0
+2434	735	E72Physics	LH2	672488	need-dst	-
+2435	735	E72Physics	LH2	1065255	need-dst	-
+2436	735	E72Physics	LH2	933576	need-dst	-
+2437	735	E72Physics	LH2	833577	need-dst	-
+2438	735	E72Physics	LH2	838143	need-dst	-
+2439	735	E72Physics	LH2	836943	need-dst	-
+2440	735	E72Physics	LH2	837724	need-dst	-
+2441	735	E72Physics	LH2	27747	need-dst	-
+2447	735	E72Physics	LH2	1015513	dst-on-disk	production-r0
+2449	735	E72Physics	LH2	1026667	dst-on-disk	production-r0
+2450	735	E72Physics	LH2	1001296	used	production-r0
+2451	735	E72Physics	LH2	998952	used	production-r0
+2452	735	E72Physics	LH2	993626	used	production-r0
+2453	735	E72Physics	LH2	999718	used	production-r0
+2454	735	E72Physics	LH2	701628	used	production-r0
+2456	735	E72Physics	LH2	997754	used	production-r0
+2457	735	E72Physics	LH2	995200	need-dst	-
+2458	735	E72Physics	LH2	998764	used	production-r0
+2459	735	E72Physics	LH2	998600	used	lambda-s2
+2460	735	E72Physics	LH2	1349194	used	production-s4
+2462	735	E72Physics	LH2	1154755	used	production-s4
+2463	735	E72Physics	LH2	269752	used	production-s4
+2465	735	E72Physics	LH2	1050809	used	production-s4
+2466	735	E72Physics	LH2	826285	need-dst	-
+2468	735	E72Physics	LH2	251767	used	production-s4
+2485	735	E72Physics	LH2	957085	used	lambda-s2
+2486	735	E72Physics	LH2	551180	used	production-r0
+2487	735	E72Physics	LH2	136676	used	production-r0
+2611	715	E72Physics	LH2	1009324	used	production-s4c0
+2612	715	E72Physics	LH2	464060	used	production-r0
+2615	715	E72Physics	LH2	977844	used	production-r0
+2616	715	E72Physics	LH2	1118313	dst-on-disk	production-s4c0
+2618	715	E72Physics	LH2	977002	used	production-s4
+2619	715	E72Physics	LH2	966298	used	lambda-s2
+2622	715	E72Physics	LH2	952604	used	production-s4c0
+2623	715	E72Physics	LH2	1089500	used	production-s4
+2624	715	E72Physics	LH2	1038828	need-dst	-
+2625	715	E72Physics	LH2	890903	need-dst	-
+2626	715	E72Physics	LH2	1030965	used	production-s4
+2627	715	E72Physics	LH2	1080095	need-dst	-
+2628	715	E72Physics	LH2	942080	need-dst	-
+2629	715	E72Physics	LH2	497781	used	production-s4
+2630	715	E72Physics	LH2	49566	need-dst	-
+2631	715	E72Physics	LH2	887842	need-dst	-
+2632	715	E72Physics	LH2	171617	dst-on-disk	production-s4
+2633	715	E72Physics	LH2	368910	need-dst	-
+2634	715	E72Physics	LH2	237117	need-dst	-
+2648	715	E72Physics	LH2	156096	dst-on-disk	production-s4
+2650	715	E72Physics	LH2	1006717	dst-on-disk	lambda-s1
+2651	715	E72Physics	LH2	994596	dst-on-disk	production-s4
+2652	715	E72Physics	LH2	1024118	dst-on-disk	production-r0
+2653	715	E72Physics	LH2	923046	need-dst	-
+2655	715	E72Physics	LH2	180402	dst-on-disk	production-s4
+2682	715	E72Physics	LH2	1008124	dst-on-disk	production-r0
+2683	715	E72Physics	LH2	998006	dst-on-disk	physics-715
+2684	715	E72Physics	LH2	965557	dst-on-disk	production-s4
+2686	715	E72Physics	LH2	1008360	dst-on-disk	physics-715
+2687	715	E72Physics	LH2	618528	dst-on-disk	physics-715
+2689	715	E72Physics	LH2	1098351	dst-on-disk	production-s4
+2690	715	E72Physics	LH2	1146446	dst-on-disk	physics-715
+2691	715	E72Physics	LH2	1012148	dst-on-disk	physics-715
+2692	715	E72Physics	LH2	993104	dst-on-disk	production-s4
+2693	715	E72Physics	LH2	446311	dst-on-disk	physics-715
+2695	715	E72Physics	LH2	994370	need-dst	-
+2697	715	E72Physics	LH2	1065033	dst-on-disk	production-s4
+2699	715	E72Physics	LH2	13567	dst-on-disk	physics-715
+2700	715	E72Physics	LH2	98588	dst-on-disk	physics-715
+2702	715	E72Physics	LH2	993179	need-dst	-
+2703	715	E72Physics	LH2	1052411	need-dst	-
+2704	715	E72Physics	LH2	958083	need-dst	-
+2705	715	E72Physics	LH2	961744	need-dst	-
+2706	715	E72Physics	LH2	1017186	need-dst	-
+2708	755	E72Physics	LH2	1763313	dst-on-disk	physics-755
+2709	755	E72Physics	LH2	1303374	dst-on-disk	physics-755
+2710	755	E72Physics	LH2	1286208	dst-on-disk	production-r0
+2711	755	E72Physics	LH2	687986	dst-on-disk	physics-755
+2713	755	E72Physics	LH2	635505	dst-on-disk	physics-755
+2715	755	E72Physics	LH2	652023	need-dst	-
+2718	755	E72Physics	LH2	1096246	need-dst	-
+2719	755	E72Physics	LH2	838238	need-dst	-
+2721	755	E72Physics	LH2	1358305	need-dst	-
+2722	755	E72Physics	LH2	1304760	need-dst	-
+2723	755	E72Physics	LH2	798630	need-dst	-
+2724	755	E72Physics	LH2	1422658	need-dst	-
+2725	755	E72Physics	LH2	1258164	need-dst	-
+2726	755	E72Physics	LH2	826548	need-dst	-
+2729	755	E72Physics	LH2	32314	need-dst	-
+2731	755	E72Physics	LH2	326777	need-dst	-
+2732	755	E72Physics	LH2	975841	need-dst	-
+2734	755	E72Physics	LH2	766977	need-dst	-
+2735	755	E72Physics	LH2	439549	need-dst	-
+2736	755	E72Physics	LH2	173885	need-dst	-
+2738	755	E72Physics	LH2	616824	need-dst	-
+2739	755	E72Physics	LH2	366493	need-dst	-
+2741	755	E72Physics	LH2	1140299	need-dst	-
+2742	755	E72Physics	LH2	1062273	need-dst	-
+2747	755	E72Physics	LH2	1204944	need-dst	-
+2748	755	E72Physics	LH2	1060191	need-dst	-
+2749	755	E72Physics	LH2	1000146	need-dst	-
+2750	755	E72Physics	LH2	960915	need-dst	-
+2751	755	E72Physics	LH2	1030552	need-dst	-
+2752	755	E72Physics	LH2	982541	need-dst	-
+2753	755	E72Physics	LH2	1018531	need-dst	-
+2754	755	E72Physics	LH2	1091365	need-dst	-
+2755	755	E72Physics	LH2	94602	need-dst	-
+2757	755	E72Physics	LH2	852230	need-dst	-
+2759	755	E72Physics	LH2	1337651	need-dst	-
+2760	755	E72Physics	LH2	1015768	need-dst	-
+2761	755	E72Physics	LH2	953229	need-dst	-
+2762	755	E72Physics	LH2	1022179	need-dst	-
+2763	755	E72Physics	LH2	1037782	need-dst	-
+2764	755	E72Physics	LH2	1075567	need-dst	-
+2767	755	E72Physics	LH2	938516	need-dst	-
+2768	755	E72Physics	LH2	1046871	need-dst	-
+2769	755	E72Physics	LH2	1117688	need-dst	-
+2770	755	E72Physics	LH2	1030311	need-dst	-
+2771	755	E72Physics	LH2	984799	need-dst	-
+2772	755	E72Physics	LH2	1708279	need-dst	-
+2776	715	E72Physics	LH2	1036317	need-dst	-
+2777	715	E72Physics	LH2	1373202	need-dst	-
+2778	715	E72Physics	LH2	698573	need-dst	-
+2779	715	E72Physics	LH2	1202633	need-dst	-
+2780	715	E72Physics	LH2	1237057	need-dst	-
+2781	715	E72Physics	LH2	1912420	need-dst	-
+2782	715	E72Physics	LH2	1446322	need-dst	-
+2783	715	E72Physics	LH2	1131160	need-dst	-
+2784	715	E72Physics	LH2	1002860	need-dst	-
+2785	715	E72Physics	LH2	1068308	need-dst	-
+2787	715	E72Physics	LH2	997746	need-dst	-
+2788	715	E72Physics	LH2	207505	need-dst	-
+2790	715	E72Physics	LH2	1035009	need-dst	-
+2791	715	E72Physics	LH2	1057531	need-dst	-
+2792	715	E72Physics	LH2	1042547	need-dst	-
+2793	715	E72Physics	LH2	998000	need-dst	-
+2794	715	E72Physics	LH2	99755	need-dst	-
+2796	715	E72Physics	LH2	991245	need-dst	-
+2797	715	E72Physics	LH2	651883	need-dst	-
+
+# apr2026: 9 runs; used 4, dst-on-disk 0, need-dst 5
+#run	mom	type	target	events	status	dir
+3772	735	Beam	LH2	121112	used	production-r0
+3773	735	KBeam	LH2	195390	need-dst	-
+3774	735	E72Physics	LH2	817332	need-dst	-
+3775	735	E72Physics	LH2	821485	used	production-r0
+3776	735	E72Physics	LH2	833647	used	lambda-s2
+3777	735	E72Physics	LH2	839413	used	lambda-s2
+3778	735	E72Physics	LH2	909811	need-dst	-
+3779	735	E72Physics	LH2	251987	need-dst	-
+3781	735	E72Physics	LH2	111593	need-dst	-
+
+# nov2026: 40 runs; used 19, dst-on-disk 8, need-dst 13
+#run	mom	type	target	events	status	dir
+4292	735	E72Physics	LH2		need-dst	-
+4313	735	E72Physics	LH2		need-dst	-
+4316	735	E72Physics	LH2		need-dst	-
+4317	735	E72Physics	LH2		need-dst	-
+4321	735	E72Physics	LH2		need-dst	-
+4324	735	E72Physics	LH2		need-dst	-
+4325	735	E72Physics	LH2		need-dst	-
+4327	735	E72Physics	LH2		need-dst	-
+4328	735	E72Physics	empty		used	production-final
+4360	735	E72Physics	LH2		dst-on-disk	production-s2k
+4361	735	E72Physics	LH2		dst-on-disk	production-s2k
+4362	735	E72Physics	empty		used	production-final
+4405	735	E72Physics	LH2		need-dst	-
+4413	735	E72Physics	empty	151312	used	production-final
+4414	735	E72Physics	empty	96048	used	production-final
+4415	735	E72Physics	empty	952499	used	production-final
+4417	735	E72Physics	empty	354535	used	production-final
+4419	735	E72Physics	empty	812071	used	production-final
+4420	735	E72Physics	empty	802725	used	production-final
+4421	735	E72Physics	empty	806027	used	production-final
+4422	735	E72Physics	empty	90900	used	production-final
+4424	735	E72Physics	empty	111270	used	production-final
+4426	735	E72Physics	empty	888877	used	production-final
+4427	735	E72Physics	empty	805816	used	production-final
+4428	735	E72Physics	empty	807017	used	production-final
+4429	735	E72Physics	empty	1058934	used	production-final
+4456	735	E72Physics	LH2		need-dst	-
+4457	735	E72Physics	LH2		need-dst	-
+4458	735	E72Physics	LH2	629718	used	production-final
+4460	735	E72Physics	LH2	1100226	used	production-final
+4461	735	E72Physics	LH2	1095716	used	production-final
+4462	735	E72Physics	LH2	1087313	used	production-final
+4578	735	E72Physics	LH2		need-dst	-
+4579	735	E72Physics	LH2		dst-on-disk	production-s2k
+4580	735	E72Physics	LH2		dst-on-disk	production-s2k
+4581	735	E72Physics	LH2		dst-on-disk	production-s2k
+4582	735	E72Physics	LH2		need-dst	-
+4584	735	E72Physics	LH2		dst-on-disk	production-s2k
+4586	735	E72Physics	LH2		dst-on-disk	production-s2k
+4587	735	E72Physics	LH2		dst-on-disk	production-s2k
+
+# apr2026: runs to add (K18 helix tracking DST needed; DstTPCK18HelixTracking)
+# used now: 3772 (Beam, 0.12M ev), 3775 3776 3777 (E72Physics, 2.49M ev) = 2.6M ev; outer segments ~85-150 pions per
+# channel, 20 MIP / 27 TDC channels filled from nov2025. All Apr 2026 E72Physics runs together give about 2x.
+# raw: all on disk (ghils B); TPCHit output already in JPARC2025Nov_root/physics-check/
+# priority  run   type        target  events   raw     note
+1	3774	E72Physics	LH2	817332	130GB	physics-check TPCHit
+1	3778	E72Physics	LH2	909811	152GB	physics-check TPCHit
+1	3779	E72Physics	LH2	251987	42GB	physics-check TPCHit
+1	3781	E72Physics	LH2	111593	18GB	physics-check TPCHit
+2	3773	KBeam	LH2	195390	30GB	K-beam trigger only: few scattered pions
+# not used: 3780, 3782 (not in the run table, tape only, 6 GB / 2 GB)
