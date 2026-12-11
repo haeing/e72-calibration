@@ -22,6 +22,7 @@
 #
 #   python3 htof-time.py fill <tag> <dir> <run>          (hit tree of one run, e.g. one batch job)
 #   python3 htof-time.py <tag> "<label>" <dir> <run> [run ...] [--tref <ns>] [--out <dir>]
+#   <tag> = <base>-<range> (e.g. nov2026-04541_05000): a run range of a beam time; hit trees of <base>
 import math, os, statistics, subprocess, sys
 import numpy as np
 import ROOT
@@ -175,7 +176,7 @@ def main():
     ROOT.gStyle.SetTitleFont(132, ''); ROOT.gStyle.SetLegendFont(132); ROOT.gStyle.SetPalette(ROOT.kBird)
     par = f'{HERE}/result/HodoParam_htof_{tag}'
     ra, rt = read_param(par); a0, t0p = read_param(P0)
-    D, nrun = load(data, tag, runs)
+    D, nrun = load(data, tag.split('-')[0], runs)
     print(f'{tag}: {nrun} runs, {len(D["seg"])} hits')
     res, figs = {}, {}
     for s in range(NSEG):

@@ -129,13 +129,6 @@ def main():
     for g in window(60):
         g.Draw('L')
     keep.append(h); page()
-    # analyzer PID word 1, for comparison (not used)
-    c.Clear(); c.SetLogz()
-    h = ROOT.TH2D('deo', f'TPC dE/dx vs q p, analyzer PID word 1 (not used) ({label});q p [GeV/c];TPC dE/dx [arb.]', 240, -1.2, 1.2, 200, 0, 60)
-    t.Draw('dEdx:charge*mom0>>deo', m + ' && pid==1', 'goff'); h.Draw('colz')
-    for g in window(60):
-        g.Draw('L')
-    keep.append(h); page()
     # HTOF match time window
     c.Clear(); c.SetLogz(0); c.SetLogy()
     # ctof_htof is stored only for tracks with a beam / vertex time (TOF stage); the match itself uses the window

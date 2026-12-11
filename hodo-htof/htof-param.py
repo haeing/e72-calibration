@@ -7,8 +7,10 @@
 #             within -2 to +1.5 sigma of the pion band fitted in the data of the beam time
 #             (result/dedx_pion_band_<tag>.json from tpc-calib/htof-adc/dedx-pion-band.py; the analyzer
 #             PID word 1 expects the band at the wrong dE/dx scale); see htof-pion-sel.py
-#   MIP:      ADC of the pion sample at the matched HTOF segment, path-length corrected
-#             (ped + (ADC - ped) |cos incidence|), maximum of a Landau fit around the peak
+#   MIP:      ADC of the pion sample at the matched HTOF segment, path-length corrected with the pedestal of the
+#             run (pedestal fit of the first NPED events): histogram of P0 + (ADC - ped_run) |cos incidence|
+#             (P0 = HodoParam_0 pedestal, the reference of the histogram), maximum of a Landau fit around the peak;
+#             MIP = ped + (maximum - P0)
 #   TDC:      first raw TDC hit of the pion sample inside USER HTOF_TDC (S: 680k-712k ch), Gaussian peak;
 #             offset = peak - C, C = median over the Nov 2025 channels of (peak - HodoParam_0 offset),
 #             i.e. the time convention of HodoParam_0 (2025 Nov online) is kept for all beam times
@@ -21,7 +23,10 @@
 #   python3 htof-param.py <tag> "<label>" <dir>[,<dir>...] <run> [run ...]
 #   python3 htof-param.py <tag> "<label>" <dir>[,<dir>...] <run> [run ...] --c <C>   (TDC constant given)
 #   ... --ref <tag>  (fallback for channels without a valid fit: result of <tag> instead of HodoParam_0)
+#   ... --maxdev <f>  (with --ref: U/D MIP fits deviating by more than f from the reference x the period scale are
+#                      replaced by the reference x the period scale, for run ranges with few pions)
 #   ... --nofill   (fits and PDF from the existing result/hist/<tag>/ histograms)
+#   <tag> = <base>-<range> (e.g. nov2026-04541_05000): a run range of a beam time; histograms and pion band of <base>
 #   python3 htof-param.py fill <tag> <dir>[,<dir>...] <run>   (histograms of one run, e.g. one batch job)
 import bisect, json, math, os, statistics, subprocess, sys
 from multiprocessing import Pool
@@ -34,6 +39,7 @@ TWIN = (701362, 721241)  # USER HTOF_TDC (U, D)
 SWIN = (680000, 712000)  # S (sum) TDC: peak near 695k, outside HTOF_TDC
 GAIN_T = -0.0009765625
 PMIN, PMAX = 0.3, 0.8  # [GeV/c] pion momentum (TPC helix) for the MIP and TDC samples
+NPED = 30000  # events for the pedestal of the run (path-length correction of the MIP sample)
 
 
 def load_band(tag):
@@ -93,6 +99,21 @@ def fill(arg):
     for k in H.values():
         k.SetDirectory(o)
     n = min(h.GetEntries(), t.GetEntries())
+    # pedestal of the run (first NPED events): the path-length correction scales ADC - pedestal
+    hq = {(s, u): ROOT.TH1D(f'q{s}_{u}', '', 1000, 0, 1000) for s in range(NSEG) for u in range(3)}
+    for i in range(min(n, NPED)):
+        h.GetEntry(i)
+        for k, s in enumerate(h.htof_raw_seg):
+            s = int(s)
+            if s < NSEG:
+                for u, adc, tdc in ((0, h.htof_adc_u[k], h.htof_tdc_u[k]), (1, h.htof_adc_d[k], h.htof_tdc_d[k]),
+                                    (2, h.htof_adc_s[k], h.htof_tdc_s[k])):
+                    if len(tdc) == 0:
+                        hq[s, u].Fill(adc)
+    pr = {}
+    for k, hh in hq.items():
+        hh.SetDirectory(0)
+        pr[k] = fit_ped(hh)[0] if hh.GetEntries() > 200 else a0[k][0]
     for i in range(n):
         h.GetEntry(i); t.GetEntry(i)
         for k in range(len(h.bh2_raw_seg)):
@@ -122,8 +143,7 @@ def fill(arg):
             k = idx[s]
             for u, adc, tdc in ((0, h.htof_adc_u[k], h.htof_tdc_u[k]), (1, h.htof_adc_d[k], h.htof_tdc_d[k]),
                                 (2, h.htof_adc_s[k], h.htof_tdc_s[k])):
-                p = a0[(s, u)][0]
-                H['m', s, u].Fill(p + (adc - p) * abs(c))
+                H['m', s, u].Fill(a0[(s, u)][0] + (adc - pr[s, u]) * abs(c))
                 w = SWIN if u == 2 else TWIN
                 for x in tdc:
                     if w[0] < x < w[1]:
@@ -190,10 +210,14 @@ def main():
         i = args.index('--ref'); rtag = args[i + 1]; del args[i:i + 2]
     if '--c' in args:
         i = args.index('--c'); C = float(args[i + 1]); del args[i:i + 2]
+    maxdev = None
+    if '--maxdev' in args:
+        i = args.index('--maxdev'); maxdev = float(args[i + 1]); del args[i:i + 2]
     tag, label, dirs, runs = args[0], args[1], args[2].split(','), [int(r) for r in args[3:]]
+    base = tag.split('-')[0]
     ROOT.gROOT.SetBatch(True); ROOT.gErrorIgnoreLevel = ROOT.kWarning; ROOT.gStyle.SetOptStat(0)
-    hd = f'{HERE}/result/hist/{tag}'; os.makedirs(hd, exist_ok=True)
-    todo = [(r, dirs, f'{hd}/run{r:05d}.root', load_band(tag)) for r in runs]
+    hd = f'{HERE}/result/hist/{base}'; os.makedirs(hd, exist_ok=True)
+    todo = [(r, dirs, f'{hd}/run{r:05d}.root', load_band(base)) for r in runs]
     if nofill:
         done = [r for r, d, f, b in todo if os.path.exists(f)]
     else:
@@ -235,6 +259,13 @@ def main():
     fb_kg = statistics.median([(r['mip'] - r['ped']) / (ra[k][1] - ra[k][0]) for k, r in res.items()
                             if r['mip'] == r['mip'] and k[1] < 2] or [1.])
     fb_dt = statistics.median([r['tpk'] - C - rt[k][0] for k, r in res.items() if r['tpk'] == r['tpk']] or [0.])
+    if maxdev is not None:
+        for k, r in res.items():
+            if k[1] < 2 and r['mip'] == r['mip'] and \
+                    abs((r['mip'] - r['ped']) / (fb_kg * (ra[k][1] - ra[k][0])) - 1) > maxdev:
+                print(f'{tag}: seg {k[0]} {"UD"[k[1]]}: MIP fit {(r["mip"] - r["ped"]) / (ra[k][1] - ra[k][0]):.2f} x reference, '
+                      f'replaced (--maxdev {maxdev})')
+                r['mip'] = float('nan')
     print(f'{tag}: fallback {rtag or "HodoParam_0"}: MIP scale {fb_kg:.3f}, TDC shift {fb_dt:.0f} ch; '
           f'MIP fallback {sum(r["mip"] != r["mip"] for k, r in res.items() if k[1] < 2)}, '
           f'TDC fallback {sum(r["tpk"] != r["tpk"] for r in res.values())}')

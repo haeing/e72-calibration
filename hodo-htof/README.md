@@ -20,8 +20,15 @@ Conf `analyzer_e72_htofcalib_run0NNNN.conf` = btof conf of the run with the HTOF
   (`result/dedx_pion_band_<tag>.json`, from `tpc-calib/htof-adc/dedx-pion-band.py`; the analyzer PID word 1
   expects the band at the wrong dE/dx scale and is not used); figures `htof-pion-sel.py`
   (`result/htof_pion_sel_<tag>.pdf`, also the first pages of `htof_param_<tag>.pdf`)
-- MIP: ADC of the pion sample at the matched segment, path-length corrected
-  (ped + (ADC - ped) |cos incidence|), maximum of a Landau fit around the peak
+- MIP: ADC of the pion sample at the matched segment, path-length corrected with the pedestal of the run
+  ((ADC - ped_run) |cos incidence|, ped_run fitted on the first 30000 events of the run), maximum of a Landau fit
+  around the peak. The pedestal of many Nov 2026 channels is 20-50 ch above the HodoParam_0 one (and of 28U, 29U
+  ~37 ch lower from run 4541): a correction with a wrong pedestal biases the MIP by about (pedestal difference) x cos
+- Nov 2026 is split at run 4541 (start of run list N26_735_5): from 4541 the U/D MIP are ~7% higher, the pedestals
+  ~6 ch lower (28U, 29U ~37 ch), and the TDC offsets of some channels differ by up to ~1 ns (8U/D, 10D, 31U).
+  Tags `nov2026-04292_04540` (32 runs) and `nov2026-04541_05000` (6 runs: 4579 4580 4581 4584 4586 4587; fits
+  deviating by more than 25% from `nov2026-04292_04540` x the overall scale are replaced: 3D, 4U); `nov2026` = all
+  38 runs together. Histograms and hit trees of a `<base>-<range>` tag are those of `<base>`
 - dE = (ADC - p0) / (p1 - p0) (p0 pedestal, p1 MIP); time = (TDC - p0) x (-0.0009765625 ns/ch)
 
 ## Time: TDC offset and time walk (`htof-time.py`)
@@ -53,14 +60,17 @@ python3 htof-param.py fill nov2025 $D 2450                               # one r
 python3 htof-param.py nov2025 "Nov 2025" $D 2450 2451 ... --nofill      # fits from the histograms; determines C
 python3 htof-param.py apr2026 "Apr 2026" $D 3772 3775 3776 3777 --c -259 --ref nov2025 --nofill
 python3 htof-param.py nov2026 "Nov 2026" $D 4328 4362 4413 ... --c -259 --ref nov2025 --nofill
+python3 htof-param.py nov2026-04292_04540 "Nov 2026, runs 4292-4540" $D 4328 ... 4462 --c -259 --ref nov2025 --nofill
+python3 htof-param.py nov2026-04541_05000 "Nov 2026, runs 4541-5000" $D 4579 ... 4587 --c -259 \
+        --ref nov2026-04292_04540 --maxdev 0.25 --nofill
 python3 htof-pion-sel.py nov2026 "Nov 2026" $D 4328 4362 ...            # pion-sample figures
 python3 htof-time.py fill nov2025 $D 2450                                # hit tree of one run
-python3 htof-time.py nov2025 "Nov 2025" $D 2450 2451 ...                 # determines Tref
-python3 htof-time.py nov2026 "Nov 2026" $D 4328 4362 ... --tref 0.139
+python3 htof-time.py nov2025 "Nov 2025" $D 2450 2451 ... --tref 0.139    # without --tref: determines Tref
+python3 htof-time.py nov2026 "Nov 2026" $D 4328 4362 ... --tref 0.139    # and the two nov2026-<range> tags
 ```
 
 Runs (`result/hist/<tag>/`, list and status in `htof-runlist.txt`): Nov 2025 58, Apr 2026 4
-(3772 3775 3776 3777), Nov 2026 38.
+(3772 3775 3776 3777), Nov 2026 38 (32 + 6).
 
 Output in `result/`:
 - `HodoParam_htof_<tag>`: the 204 HTOF rows (analyzer format); ADC rows from `htof-param.py`, TDC rows from
