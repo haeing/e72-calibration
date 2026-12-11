@@ -1,33 +1,19 @@
 #!/usr/bin/env python3
-# HTOF HodoParam (ADC pedestal, MIP and TDC offset of U, D and S of the 34 segments) per beam time
-# from physics runs: Hodoscope (bin/Hodoscope) + DstTPCHelixHTOF outputs of the same run.
-#   pedestal: Gaussian fit of the core (+-1.5 sigma) around the most probable ADC of events without a
-#             TDC hit in the channel
-#   pion sample (MIP and TDC): TPC-matched tracks, not beam and not accidental, 0.3 < p < 0.8 GeV/c, TPC dE/dx
-#             within -2 to +1.5 sigma of the pion band fitted in the data of the beam time
-#             (result/dedx_pion_band_<tag>.json from tpc-calib/htof-adc/dedx-pion-band.py; the analyzer
-#             PID word 1 expects the band at the wrong dE/dx scale); see htof-pion-sel.py
-#   MIP:      ADC of the pion sample at the matched HTOF segment, path-length corrected with the pedestal of the
-#             run (pedestal fit of the first NPED events): histogram of P0 + (ADC - ped_run) |cos incidence|
-#             (P0 = HodoParam_0 pedestal, the reference of the histogram), maximum of a Landau fit around the peak;
-#             MIP = ped + (maximum - P0)
-#   TDC:      first raw TDC hit of the pion sample inside USER HTOF_TDC (S: 680k-712k ch), Gaussian peak;
-#             offset = peak - C, C = median over the Nov 2025 channels of (peak - HodoParam_0 offset),
-#             i.e. the time convention of HodoParam_0 (2025 Nov online) is kept for all beam times
-#   HodoParam: dE = (ADC - p0) / (p1 - p0) with p0 = pedestal, p1 = MIP;
-#              time = (TDC - p0) * p1 with p0 = offset, p1 = -0.0009765625 ns/ch
-# Output per beam time <tag>: result/HodoParam_htof_<tag> (HTOF rows, analyzer format),
-# result/htof_param_<tag>.tsv, result/htof_param_<tag>.pdf (summary vs HodoParam_0, stability vs run,
-# then one page per segment with the fits) and result/hist/<tag>/run0NNNN.root (histograms per run).
+# HTOF ADC calibration (pedestal and MIP of U, D and S of the 34 segments) per beam time from physics runs:
+# Hodoscope (bin/Hodoscope) + DstTPCHelixHTOF outputs of the same run. TDC offsets and walk: htof-time.py.
+#   pedestal: Gaussian fit of the core (+-1.5 sigma) of the ADC of events without a TDC hit in the channel
+#   pion sample: HTOF-matched tracks, not beam and not accidental, 0.3 < p < 0.8 GeV/c, TPC dE/dx within the
+#             pion band of the beam time (result/dedx_pion_band_<base>.json); figures htof-pion-sel.py
+#   MIP:      maximum of a Landau fit of the path-corrected ADC of the pion sample, (ADC - ped_run) |cos incidence|
+#             with ped_run the pedestal of the first NPED events of the run
+# Output: result/HodoParam_htof_<tag> (ADC rows; TDC rows of HodoParam_0, replaced by htof-time.py),
+# result/htof_param_<tag>.tsv, _runs.tsv (MIP per run), .pdf; result/hist/<base>/run0NNNN.root (not tracked).
 #
-#   python3 htof-param.py <tag> "<label>" <dir>[,<dir>...] <run> [run ...]
-#   python3 htof-param.py <tag> "<label>" <dir>[,<dir>...] <run> [run ...] --c <C>   (TDC constant given)
-#   ... --ref <tag>  (fallback for channels without a valid fit: result of <tag> instead of HodoParam_0)
-#   ... --maxdev <f>  (with --ref: U/D MIP fits deviating by more than f from the reference x the period scale are
-#                      replaced by the reference x the period scale, for run ranges with few pions)
-#   ... --nofill   (fits and PDF from the existing result/hist/<tag>/ histograms)
-#   <tag> = <base>-<range> (e.g. nov2026-04541_05000): a run range of a beam time; histograms and pion band of <base>
-#   python3 htof-param.py fill <tag> <dir>[,<dir>...] <run>   (histograms of one run, e.g. one batch job)
+#   python3 htof-param.py fill <base> <dir>[,<dir>...] <run>       (histograms of one run, e.g. one batch job)
+#   python3 htof-param.py <tag> "<label>" <dir>[,<dir>...] <run> [run ...] [--nofill] [--ref <tag>] [--maxdev <f>]
+#   --nofill: fits from the existing histograms; --ref: fallback for failed fits (default HodoParam_0), scaled by
+#   the median MIP ratio; --maxdev: U/D MIP fits deviating by more than f from that are replaced by the fallback.
+#   <tag> = <base>-<range> (e.g. nov2026-04541_05000): run range of a beam time, histograms and band of <base>
 import bisect, json, math, os, statistics, subprocess, sys
 from multiprocessing import Pool
 import ROOT
@@ -35,10 +21,7 @@ import ROOT
 HERE = os.path.dirname(os.path.abspath(__file__))
 ANA = '/home/had/haein/work/e72/ana/e72'
 P0 = f'{ANA}/param/HDPRM/HodoParam_0'
-TWIN = (701362, 721241)  # USER HTOF_TDC (U, D)
-SWIN = (680000, 712000)  # S (sum) TDC: peak near 695k, outside HTOF_TDC
-GAIN_T = -0.0009765625
-PMIN, PMAX = 0.3, 0.8  # [GeV/c] pion momentum (TPC helix) for the MIP and TDC samples
+PMIN, PMAX = 0.3, 0.8  # [GeV/c] pion momentum (TPC helix) of the MIP sample
 NPED = 30000  # events for the pedestal of the run (path-length correction of the MIP sample)
 
 
@@ -94,8 +77,6 @@ def fill(arg):
         for u in range(3):
             H['p', s, u] = ROOT.TH1D(f'p{s}_{u}', '', 1000, 0, 1000)
             H['m', s, u] = ROOT.TH1D(f'm{s}_{u}', '', 1024, 0, 4096)
-            H['t', s, u] = ROOT.TH1D(f't{s}_{u}', '', 500, 680000, 730000)
-    H['bh2'] = ROOT.TH1D('bh2', '', 500, 700000, 750000)  # BH2 raw TDC (U, first hit, all segments)
     for k in H.values():
         k.SetDirectory(o)
     n = min(h.GetEntries(), t.GetEntries())
@@ -116,9 +97,6 @@ def fill(arg):
         pr[k] = fit_ped(hh)[0] if hh.GetEntries() > 200 else a0[k][0]
     for i in range(n):
         h.GetEntry(i); t.GetEntry(i)
-        for k in range(len(h.bh2_raw_seg)):
-            for x in h.bh2_tdc_u[k]:
-                H['bh2'].Fill(x); break
         idx = {int(s): k for k, s in enumerate(h.htof_raw_seg)}
         for s, k in idx.items():
             # pedestal: events without any TDC hit in the channel
@@ -141,13 +119,8 @@ def fill(arg):
             if not c > 0 or s not in idx:
                 continue
             k = idx[s]
-            for u, adc, tdc in ((0, h.htof_adc_u[k], h.htof_tdc_u[k]), (1, h.htof_adc_d[k], h.htof_tdc_d[k]),
-                                (2, h.htof_adc_s[k], h.htof_tdc_s[k])):
+            for u, adc in ((0, h.htof_adc_u[k]), (1, h.htof_adc_d[k]), (2, h.htof_adc_s[k])):
                 H['m', s, u].Fill(a0[(s, u)][0] + (adc - pr[s, u]) * abs(c))
-                w = SWIN if u == 2 else TWIN
-                for x in tdc:
-                    if w[0] < x < w[1]:
-                        H['t', s, u].Fill(x); break
     o.Write(); o.Close()
     return run, n
 
@@ -180,20 +153,6 @@ def fit_mip(hm, ped):
     return fn.GetMaximumX(ped + 0.3 * w, ped + 3 * w), fn, hf
 
 
-def fit_tdc(ht, win):
-    # Gaussian peak; failed (nan) below 100 entries, peak outside the window or sigma outside 50-3000 ch
-    if ht.GetEntries() < 100:
-        return float('nan'), float('nan'), None
-    x0 = ht.GetBinCenter(ht.GetMaximumBin())
-    fn = ROOT.TF1('ft', 'gaus', x0 - 1500, x0 + 1500); ht.Fit(fn, 'QR0')
-    m, s = fn.GetParameter(1), abs(fn.GetParameter(2))
-    fn = ROOT.TF1('ft2', 'gaus', m - 1.5 * s, m + 1.5 * s); ht.Fit(fn, 'QR0')
-    m, s = fn.GetParameter(1), abs(fn.GetParameter(2))
-    if not (win[0] < m < win[1] and 50 < s < 3000):
-        return float('nan'), float('nan'), None
-    return m, s, fn
-
-
 def main():
     args = sys.argv[1:]
     if args and args[0] == 'fill':  # one run (batch job): fill <tag> <dir>[,<dir>...] <run>
@@ -201,15 +160,12 @@ def main():
         hd = f'{HERE}/result/hist/{tag}'; os.makedirs(hd, exist_ok=True)
         print(fill((r, dirs, f'{hd}/run{r:05d}.root', load_band(tag))))
         return
-    C = None
     nofill = '--nofill' in args
     if nofill:
         args.remove('--nofill')
     rtag = None
     if '--ref' in args:
         i = args.index('--ref'); rtag = args[i + 1]; del args[i:i + 2]
-    if '--c' in args:
-        i = args.index('--c'); C = float(args[i + 1]); del args[i:i + 2]
     maxdev = None
     if '--maxdev' in args:
         i = args.index('--maxdev'); maxdev = float(args[i + 1]); del args[i:i + 2]
@@ -230,7 +186,7 @@ def main():
     files = {r: ROOT.TFile.Open(f'{hd}/run{r:05d}.root') for r in done}
     for s in range(NSEG):
         for u in range(3):
-            for q in 'pmt':
+            for q in 'pm':
                 hs = None
                 for r in done:
                     x = files[r].Get(f'{q}{s}_{u}')
@@ -246,19 +202,13 @@ def main():
             mip, fm, hmf = fit_mip(tot['m', s, u], a0[(s, u)][0])
             # the MIP histogram is filled with the HodoParam_0 pedestal: shift to the fitted pedestal
             mipc = ped + (mip - a0[(s, u)][0]) if mip == mip else mip
-            tp, ts, ft = fit_tdc(tot['t', s, u], SWIN if u == 2 else TWIN)
-            res[s, u] = dict(ped=ped, sped=sp, mip=mipc, nm=int(tot['m', s, u].GetEntries()), tpk=tp, tsig=ts, hmf=hmf, mip0=mip,
-                             nt=int(tot['t', s, u].GetEntries()), fp=fp, fm=fm, ft=ft)
-    if C is None:
-        d = [res[k]['tpk'] - t0[k][0] for k in res if res[k]['tpk'] == res[k]['tpk']]
-        C = statistics.median(d)
-    print(f'{tag}: TDC constant C = {C:.0f} ch')
-    # channels without a valid fit: reference values (HodoParam_htof_<ref> of --ref, else HodoParam_0),
-    # MIP - pedestal scaled and TDC offset shifted by the median over the fitted channels of this period
-    ra, rt = (a0, t0) if rtag is None else read_param(f'{HERE}/result/HodoParam_htof_{rtag}')
+            res[s, u] = dict(ped=ped, sped=sp, mip=mipc, nm=int(tot['m', s, u].GetEntries()), hmf=hmf, mip0=mip,
+                             fp=fp, fm=fm)
+    # channels without a valid fit: reference (HodoParam_htof_<ref> of --ref, else HodoParam_0), MIP - pedestal
+    # scaled by the median ratio over the fitted U/D channels
+    ra = a0 if rtag is None else read_param(f'{HERE}/result/HodoParam_htof_{rtag}')[0]
     fb_kg = statistics.median([(r['mip'] - r['ped']) / (ra[k][1] - ra[k][0]) for k, r in res.items()
                             if r['mip'] == r['mip'] and k[1] < 2] or [1.])
-    fb_dt = statistics.median([r['tpk'] - C - rt[k][0] for k, r in res.items() if r['tpk'] == r['tpk']] or [0.])
     if maxdev is not None:
         for k, r in res.items():
             if k[1] < 2 and r['mip'] == r['mip'] and \
@@ -266,12 +216,11 @@ def main():
                 print(f'{tag}: seg {k[0]} {"UD"[k[1]]}: MIP fit {(r["mip"] - r["ped"]) / (ra[k][1] - ra[k][0]):.2f} x reference, '
                       f'replaced (--maxdev {maxdev})')
                 r['mip'] = float('nan')
-    print(f'{tag}: fallback {rtag or "HodoParam_0"}: MIP scale {fb_kg:.3f}, TDC shift {fb_dt:.0f} ch; '
-          f'MIP fallback {sum(r["mip"] != r["mip"] for k, r in res.items() if k[1] < 2)}, '
-          f'TDC fallback {sum(r["tpk"] != r["tpk"] for r in res.values())}')
+    print(f'{tag}: fallback {rtag or "HodoParam_0"}: MIP scale {fb_kg:.3f}; '
+          f'MIP fallback {sum(r["mip"] != r["mip"] for k, r in res.items() if k[1] < 2)}')
     # outputs
     with open(f'{HERE}/result/HodoParam_htof_{tag}', 'w') as o:
-        o.write(f'# HTOF rows ({label}, htof-param.py, runs {" ".join(map(str, done))}); TDC offset = peak - {C:.0f}\n')
+        o.write(f'# HTOF rows ({label}, htof-param.py, runs {" ".join(map(str, done))}); TDC rows from htof-time.py\n')
         o.write('#CId\tPlId\tSegId\tAorT\tUorD\tp0\tp1\n')
         for s in range(NSEG):
             for u in range(3):
@@ -281,51 +230,35 @@ def main():
                 o.write(f'5\t0\t{s}\t0\t{u}\t{ped:.2f}\t{mip:.2f}\n')
         for s in range(NSEG):
             for u in range(3):
-                r = res[s, u]
-                off = r['tpk'] - C if r['tpk'] == r['tpk'] else rt[s, u][0] + fb_dt
-                r['off_par'] = off
-                o.write(f'5\t0\t{s}\t1\t{u}\t{off:.1f}\t{GAIN_T}\n')
+                o.write(f'5\t0\t{s}\t1\t{u}\t{t0[s, u][0]:.1f}\t{t0[s, u][1]}\n')
     with open(f'{HERE}/result/htof_param_{tag}.tsv', 'w') as o:
-        o.write(f'# {label}: HTOF calibration (htof-param.py), C = {C:.0f} ch, runs {" ".join(map(str, done))}\n')
-        o.write('seg\tUDS\tped\tped_sigma\tped_P0\tmip\tmip_P0\tn_pi\ttdc_peak\ttdc_sigma\tn_tdc\toffset\toffset_P0\tmip_param\toffset_param\n')
+        o.write(f'# {label}: HTOF ADC calibration (htof-param.py), runs {" ".join(map(str, done))}\n')
+        o.write('seg\tUDS\tped\tped_sigma\tped_P0\tmip_fit\tmip_P0\tn_pi\tmip_param\n')
         for s in range(NSEG):
             for u in range(3):
                 r = res[s, u]
                 o.write(f"{s}\t{UD[u]}\t{r['ped']:.1f}\t{r['sped']:.1f}\t{a0[(s, u)][0]:.1f}\t{r['mip']:.1f}\t"
-                        f"{a0[(s, u)][1]:.1f}\t{r['nm']}\t{r['tpk']:.0f}\t{r['tsig']:.0f}\t{r['nt']}\t"
-                        f"{r['tpk'] - C:.0f}\t{t0[(s, u)][0]:.0f}\t{r['mip_par']:.1f}\t{r['off_par']:.0f}\n")
-    # per-run stability: per channel MIP and TDC peak of each run relative to the beam-time value
+                        f"{a0[(s, u)][1]:.1f}\t{r['nm']}\t{r['mip_par']:.1f}\n")
+    # MIP of each run relative to the beam-time value (median over the U/D channels)
     stab = {}
-    bh2ref, bh2pk = None, {}
     for r in done:
-        hb = files[r].Get('bh2'); x0 = hb.GetBinCenter(hb.GetMaximumBin())
-        fb = ROOT.TF1('fb', 'gaus', x0 - 800, x0 + 800); hb.Fit(fb, 'QR0')
-        bh2pk[r] = fb.GetParameter(1)
-    bh2ref = statistics.median([bh2pk[r] for r in done])
-    for r in done:
-        dm, dt = [], []
+        dm = []
         for s in range(NSEG):
             for u in (0, 1):
-                R = res[s, u]
-                hm = files[r].Get(f'm{s}_{u}'); ht = files[r].Get(f't{s}_{u}')
+                R = res[s, u]; hm = files[r].Get(f'm{s}_{u}')
                 if hm.GetEntries() > 400 and R['mip'] == R['mip']:
                     m, _, _ = fit_mip(hm, a0[(s, u)][0])
                     if m == m:
                         dm.append((m - a0[(s, u)][0]) / (R['mip'] - R['ped']))
-                if ht.GetEntries() > 200 and R['tpk'] == R['tpk']:
-                    p, _, _ = fit_tdc(ht, TWIN)
-                    if p == p:
-                        dt.append((p - R['tpk']) * abs(GAIN_T))
-        stab[r] = (statistics.median(dm) if dm else float('nan'), statistics.median(dt) if dt else float('nan'),
-                   len(dm), len(dt), (bh2pk[r] - bh2ref) * abs(GAIN_T))
+        stab[r] = (statistics.median(dm) if dm else float('nan'), len(dm))
     with open(f'{HERE}/result/htof_param_{tag}_runs.tsv', 'w') as o:
-        o.write('run\tmip_rel_median\ttdc_shift_median_ns\tn_ch_mip\tn_ch_tdc\tbh2_shift_ns\n')
+        o.write('run\tmip_rel_median\tn_ch\n')
         for r in done:
-            o.write(f'{r}\t{stab[r][0]:.4f}\t{stab[r][1]:.4f}\t{stab[r][2]}\t{stab[r][3]}\t{stab[r][4]:.4f}\n')
-    plot(tag, label, res, a0, t0, C, tot, stab)
+            o.write(f'{r}\t{stab[r][0]:.4f}\t{stab[r][1]}\n')
+    plot(tag, base, label, res, a0, tot, stab)
 
 
-def plot(tag, label, res, a0, t0, C, tot, stab):
+def plot(tag, base, label, res, a0, tot, stab):
     for a in 'XY':
         ROOT.gStyle.SetLabelFont(132, a); ROOT.gStyle.SetTitleFont(132, a)
     ROOT.gStyle.SetTitleFont(132, ''); ROOT.gStyle.SetLegendFont(132); ROOT.gStyle.SetPaperSize(20, 20)
@@ -338,9 +271,7 @@ def plot(tag, label, res, a0, t0, C, tot, stab):
     for name, yt, lo, hi, fd, fr in (
             ('pedestal', 'pedestal [ADC]', 0, 800, lambda r: r['ped'], lambda s, u: a0[(s, u)][0]),
             ('MIP - pedestal', 'MIP - pedestal [ADC]', 0, 1400, lambda r: r['mip'] - r['ped'],
-             lambda s, u: a0[(s, u)][1] - a0[(s, u)][0]),
-            ('TDC offset', 'offset - 7#times10^{5} [ch]', -12000, 24000, lambda r: r['tpk'] - C - 7e5,
-             lambda s, u: t0[(s, u)][0] - 7e5)):
+             lambda s, u: a0[(s, u)][1] - a0[(s, u)][0])):
         c.Clear(); c.SetLeftMargin(0.17); c.SetRightMargin(0.04)
         frm = c.DrawFrame(-1, lo, 34, hi, f'HTOF {name}: {label} vs HodoParam_0;segment;{yt}')
         frm.GetYaxis().SetTitleOffset(1.5); frm.GetYaxis().SetNoExponent()
@@ -357,80 +288,42 @@ def plot(tag, label, res, a0, t0, C, tot, stab):
             gd.Draw('P'); gp.Draw('P'); keep += [gd, gp]
             lg.AddEntry(gd, f'{UD[u]}, this fit', 'p'); lg.AddEntry(gp, f'{UD[u]}, HodoParam_0', 'p')
         lg.Draw(); keep.append(lg); page()
-    # raw TDC peak vs the USER HTOF_TDC window
-    c.Clear()
-    frm = c.DrawFrame(-1, 685, 34, 725, f'HTOF raw TDC peak of TPC-matched #pi ({label});segment;TDC [10^{{3}} ch]')
-    frm.GetYaxis().SetTitleOffset(1.5)
-    lg = ROOT.TLegend(0.16, 0.76, 0.6, 0.89); lg.SetBorderSize(0); lg.SetFillStyle(0)
-    for u in range(3):
-        g = ROOT.TGraphErrors()
-        for s in range(NSEG):
-            r = res[s, u]
-            if r['tpk'] == r['tpk']:
-                g.SetPoint(g.GetN(), s + 0.2 * (u - 1), r['tpk'] / 1e3); g.SetPointError(g.GetN() - 1, 0, r['tsig'] / 1e3)
-        g.SetMarkerStyle(20); g.SetMarkerSize(0.7); g.SetMarkerColor(col[u]); g.SetLineColor(col[u]); g.Draw('P')
-        lg.AddEntry(g, f'{UD[u]}: peak #pm #sigma', 'pe'); keep.append(g)
-    ls = [ROOT.TLine(-1, y / 1e3, 34, y / 1e3) for y in TWIN]
-    for l in ls:
-        l.SetLineColor(ROOT.kBlack); l.SetLineWidth(2); l.SetLineStyle(2); l.Draw()
-    ls2 = [ROOT.TLine(-1, y / 1e3, 34, y / 1e3) for y in SWIN]
-    for l in ls2:
-        l.SetLineColor(ROOT.kGreen + 2); l.SetLineWidth(2); l.SetLineStyle(3); l.Draw()
-    lg.AddEntry(ls[0], 'USER HTOF_TDC (U, D)', 'l'); lg.AddEntry(ls2[0], 'S window', 'l')
-    lg.Draw(); keep += [ls, ls2, lg]; page()
-    # stability vs run
+    # MIP of each run
     runs = sorted(stab)
-    for q, yt, lo, hi, ttl in ((0, 'MIP (run) / MIP (all runs)', 0.8, 1.2, 'MIP of each run'),
-                               (1, 'TDC peak shift [ns]', -2, 2, 'TDC peak of each run')):
-        c.Clear(); c.SetBottomMargin(0.14)
-        frm = ROOT.TH1D(f'fs{q}', f'HTOF {ttl}, median over U/D channels ({label});;{yt}', len(runs), -0.5, len(runs) - 0.5)
-        for i, r in enumerate(runs):
-            frm.GetXaxis().SetBinLabel(i + 1, str(r))
-        frm.GetXaxis().LabelsOption('v'); frm.GetXaxis().SetLabelSize(0.03 if len(runs) < 30 else 0.02)
-        frm.SetMinimum(lo); frm.SetMaximum(hi); frm.GetYaxis().SetTitleOffset(1.5); frm.SetLineWidth(0); frm.Draw('HIST'); keep.append(frm)
-        g = ROOT.TGraph()
-        for i, r in enumerate(runs):
-            if stab[r][q] == stab[r][q]:
-                g.AddPoint(i, stab[r][q])
-        g.SetMarkerStyle(20); g.Draw('P'); keep.append(g)
-        l = ROOT.TLine(-0.5, 1 - q, len(runs) - 0.5, 1 - q); l.SetLineStyle(2); l.Draw(); keep.append(l)
-        if q == 1:
-            gb, gd = ROOT.TGraph(), ROOT.TGraph()
-            for i, r in enumerate(runs):
-                gb.AddPoint(i, stab[r][4])
-                if stab[r][1] == stab[r][1]:
-                    gd.AddPoint(i, stab[r][1] - stab[r][4])
-            gb.SetMarkerStyle(24); gb.SetMarkerColor(ROOT.kBlue); gb.Draw('P')
-            gd.SetMarkerStyle(21); gd.SetMarkerColor(ROOT.kRed); gd.SetMarkerSize(0.8); gd.Draw('P')
-            lg = ROOT.TLegend(0.16, 0.76, 0.6, 0.89); lg.SetBorderSize(0); lg.SetFillStyle(0)
-            lg.AddEntry(g, 'HTOF (median of U/D channels)', 'p'); lg.AddEntry(gb, 'BH2 raw TDC peak', 'p')
-            lg.AddEntry(gd, 'HTOF - BH2', 'p'); lg.Draw(); keep += [gb, gd, lg]
-        page()
+    c.Clear(); c.SetBottomMargin(0.14)
+    frm = ROOT.TH1D('fs', f'HTOF MIP of each run, median over U/D channels ({label});;MIP (run) / MIP (all runs)',
+                    len(runs), -0.5, len(runs) - 0.5)
+    for i, r in enumerate(runs):
+        frm.GetXaxis().SetBinLabel(i + 1, str(r))
+    frm.GetXaxis().LabelsOption('v'); frm.GetXaxis().SetLabelSize(0.03 if len(runs) < 30 else 0.02)
+    frm.SetMinimum(0.8); frm.SetMaximum(1.2); frm.GetYaxis().SetTitleOffset(1.5); frm.SetLineWidth(0); frm.Draw('HIST')
+    g = ROOT.TGraph()
+    for i, r in enumerate(runs):
+        if stab[r][0] == stab[r][0]:
+            g.AddPoint(i, stab[r][0])
+    g.SetMarkerStyle(20); g.Draw('P')
+    l = ROOT.TLine(-0.5, 1, len(runs) - 0.5, 1); l.SetLineStyle(2); l.Draw(); keep += [frm, g, l]; page()
     # pion selection pages (htof-pion-sel.py, same runs), before the fits per segment
-    psel = f'{HERE}/result/htof_pion_sel_{tag}.pdf'
+    psel = f'{HERE}/result/htof_pion_sel_{base}.pdf'
     if os.path.exists(psel):
         pages.append(psel)
-    # fits per segment: rows U, D, S; columns pedestal, MIP, TDC
+    # fits per segment: rows U, D, S; columns pedestal, MIP
     c.SetBottomMargin(0.10)
     for s in range(NSEG):
-        c.Clear(); c.Divide(3, 3, 0.002, 0.002)
+        c.Clear(); c.Divide(2, 3, 0.002, 0.002)
         for u in range(3):
             r = res[s, u]
-            for k, q in enumerate('pmt'):
-                pad = c.cd(3 * u + k + 1); pad.SetLeftMargin(0.19); pad.SetRightMargin(0.03); pad.SetBottomMargin(0.13)
+            for k, q in enumerate('pm'):
+                pad = c.cd(2 * u + k + 1); pad.SetLeftMargin(0.19); pad.SetRightMargin(0.03); pad.SetBottomMargin(0.13)
                 src = r['hmf'] if q == 'm' and r['hmf'] else tot[q, s, u]
                 h = src.Clone(f'd{q}{s}{u}'); h.SetLineColor(ROOT.kBlack)
                 if q == 'p':
                     h.GetXaxis().SetRangeUser(r['ped'] - 30, r['ped'] + 30); pad.SetLogy()
                     h.SetTitle(f'seg {s} {UD[u]} pedestal {r["ped"]:.1f} (#sigma {r["sped"]:.1f});ADC;Counts'); fn = r['fp']
-                elif q == 'm':
+                else:
                     p0 = a0[(s, u)][0]; w = r['mip0'] - p0 if r['mip0'] == r['mip0'] else 400
                     h.GetXaxis().SetRangeUser(p0 - 50, p0 + 4.5 * w); h.GetXaxis().SetNoExponent(); h.GetXaxis().SetNdivisions(505)
                     h.SetTitle(f'seg {s} {UD[u]} MIP {r["mip"]:.0f} ({r["nm"]} #pi);ADC (path corr.);Counts'); fn = r['fm']
-                else:
-                    h.GetXaxis().SetRangeUser(*((684000, 706000) if u == 2 else (700000, 722000)))
-                    h.GetXaxis().SetNdivisions(504); h.GetXaxis().SetNoExponent()
-                    h.SetTitle(f'seg {s} {UD[u]} TDC peak {r["tpk"]:.0f};TDC [ch];Counts'); fn = r['ft']
                 for ax in (h.GetXaxis(), h.GetYaxis()):
                     ax.SetLabelSize(0.055); ax.SetTitleSize(0.055)
                 h.GetYaxis().SetTitleOffset(1.6)

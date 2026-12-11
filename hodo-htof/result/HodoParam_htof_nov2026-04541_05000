@@ -1,4 +1,4 @@
-# HTOF rows (Nov 2026, runs 4541-5000, htof-param.py, runs 4579 4580 4581 4584 4586 4587); TDC offset = peak - -259
+# HTOF rows (Nov 2026, runs 4541-5000, htof-param.py, runs 4579 4580 4581 4584 4586 4587); TDC rows from htof-time.py
 #CId	PlId	SegId	AorT	UorD	p0	p1
 5	0	0	0	0	152.78	410.24
 5	0	0	0	1	174.12	410.64
