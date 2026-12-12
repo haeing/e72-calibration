@@ -1,0 +1,18 @@
+# KVC position pictures (zoom pictures, pictures/kvc_run<first>_<last>_zoom.jpg), read by kvc-position.C.
+# refX refCm: one cm tick of the tape read by eye, its x [px] (approximate, the nearest cm tick is taken)
+# and its value [cm] (the big "50" = 50 cm, the small "1".."9" after it = 51..59 cm).
+# crossX crossY: approximate position [px] of the crosshair centre, read by eye (the macro finds the line near it).
+# The first picture is the reference: its reading = 250 mm.
+#picture                     refX  refCm  crossX crossY
+kvc_run02213_02276_zoom.jpg   340   55     335     95
+kvc_run02279_02487_zoom.jpg   180   50     333    150
+kvc_run02609_02706_zoom.jpg   105   50     333    128
+kvc_run02708_02772_zoom.jpg   288   50     333    150
+kvc_run02774_02797_zoom.jpg    78   50     333    118
+kvc_run04323_04328_zoom.jpg   228   50     340    118
+kvc_run04360_04362_zoom.jpg   225   50     342    105
+kvc_run04387_04400_zoom.jpg   168   51     347     65
+kvc_run04406_04410_zoom.jpg   302   50     347     65
+kvc_run04413_04429_zoom.jpg   197   50     347     62
+kvc_run04456_04462_zoom.jpg   213   50     345     85
+kvc_run04578_04587_zoom.jpg   197   50     348     65
