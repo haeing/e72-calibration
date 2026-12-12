@@ -32,3 +32,5 @@ Output: `result/kvc_position.pdf` (positions, then each picture with the found t
 | 4578-4587 | 208.5 |
 
 Tick fit rms 0.5-1 px (< 0.1 mm); crosshair line and circle midpoint agree within 0.2 mm.
+
+In param-e72 the position is the KVC X of DCGEO (`files/DCGEO/DCGeomParam_e72_run<first>_<last>`, run ranges in `params.yml`).
