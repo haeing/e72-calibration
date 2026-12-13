@@ -9,6 +9,7 @@ kvc_run02279_02487_zoom.jpg   180   50     333    150
 kvc_run02609_02706_zoom.jpg   105   50     333    128
 kvc_run02708_02772_zoom.jpg   288   50     333    150
 kvc_run02774_02797_zoom.jpg    78   50     333    118
+kvc_run03772_03781_zoom.jpg   255   50     343    112
 kvc_run04323_04328_zoom.jpg   228   50     340    118
 kvc_run04360_04362_zoom.jpg   225   50     342    105
 kvc_run04387_04400_zoom.jpg   168   51     347     65
