@@ -1,0 +1,6 @@
+# K minus pi BLC hit-time offset [ns] (per-wire K and pi offsets, xt_wire.C, 2025 Nov runs; per-run btof windows), and ratio to btof(K)-btof(pi)
+p_GeV	runs	dBTOF_ns	BLC1a	BLC1b	BLC2a	BLC2b
+0.72	2615 2700 2797	5.46	-3.52	-3.28	-2.10	-1.89
+0.74	2213 2300 2380 2450 2486	5.13	-3.33	-3.24	-2.02	-1.81
+0.76	2760	4.83	-3.15	-2.92	-1.86	-1.62
+ratio	all	1	-0.63	-0.62	-0.39	-0.35

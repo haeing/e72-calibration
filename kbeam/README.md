@@ -6,6 +6,11 @@ True-K fraction f_K and BLC beam-track efficiency ε_BLC of the K-beam trigger, 
 
 Definitions, values and systematics: [wiki K-Beam-Normalization](https://github.com/haeing/e72-calibration/wiki/K-Beam-Normalization).
 
+ε_BLC depends on the BLC parameters. The tables are made from the K18Tracking outputs with the per-run DCTDC and
+per-beam-time XT of [`blc/`](../blc/README.md) (`JPARC2025Nov_root/blc/k18/`). Against the earlier outputs
+(`JPARC2025Nov_root/kbeam/`, run03773 BLC parameters) f_K is unchanged, ε_BLC is ×1.016–1.042 per run (median ×1.023)
+and the E72Physics N_K^sel sums are ×1.020–1.036.
+
 - `kbeam-norm-factors.cc`: f_K, ε_BLC and f_K·ε_BLC from one K18Tracking ROOT file
   (K window 3, 4, 6 σ around the K btof peak fitted in that run; BLC track matched to the
   K-timed BH2 segment within |dx| < 8, 12, 20 mm, 12 mm nominal; previous tight selection
@@ -37,7 +42,7 @@ root -l -b -q -e 'gSystem->AddIncludePath("-I/group/had/sks/Users/haein/work/e72
 ## K-beam count per run (`kbeam-run-table.py`)
 
 Counts the K-beam-trigger events of every run of the kbeam K18Tracking production
-(`JPARC2025Nov_root/kbeam/`, flags `kbeamK`, `kbeamTrack`, `kbeamInBac`, `kbeamSel`) and gives f_K, ε_BLC, the BAC
+(`JPARC2025Nov_root/blc/k18/`, flags `kbeamK`, `kbeamTrack`, `kbeamInBac`, `kbeamSel`) and gives f_K, ε_BLC, the BAC
 selection and N_K = base × f_K, N_K^sel = base × f_sel (`kbeamSel`), with the scaler K-Beam and DAQ-Eff of each run. Base: Nov 2025 scaler K-Beam ×
 DAQ-Eff (`param-e72/tables/scaler.tsv`); 2026 TRIG-D-PS events × 600 (× 8 for 4323, 4325). Runs before 2454 and runs
 without K-beam trigger events take the ratios averaged over the period; 2026 runs without K-beam trigger events
