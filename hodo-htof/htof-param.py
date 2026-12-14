@@ -3,11 +3,11 @@
 # Hodoscope (bin/Hodoscope) + DstTPCHelixHTOF outputs of the same run. TDC offsets and walk: htof-time.py.
 #   pedestal: Gaussian fit of the core (+-1.5 sigma) of the ADC of events without a TDC hit in the channel
 #   pion sample: HTOF-matched tracks, not beam and not accidental, 0.3 < p < 0.8 GeV/c, TPC dE/dx within the
-#             pion band of the beam time (result/dedx_pion_band_<base>.json); figures htof-pion-sel.py
+#             pion band of the beam time (result/pion-sel/dedx_pion_band_<base>.json); figures htof-pion-sel.py
 #   MIP:      maximum of a Landau fit of the path-corrected ADC of the pion sample, (ADC - ped_run) |cos incidence|
 #             with ped_run the pedestal of the first NPED events of the run
-# Output: result/HodoParam_htof_<tag> (ADC rows; TDC rows of HodoParam_0, replaced by htof-time.py),
-# result/htof_param_<tag>.tsv, _runs.tsv (MIP per run), .pdf; result/hist/<base>/run0NNNN.root (not tracked).
+# Output: result/param/HodoParam_htof_<tag> (ADC rows; TDC rows of HodoParam_0, replaced by htof-time.py),
+# result/adc/htof_param_<tag>.tsv, _runs.tsv (MIP per run), .pdf; result/hist/<base>/run0NNNN.root (not tracked).
 #
 #   python3 htof-param.py fill <base> <dir>[,<dir>...] <run>       (histograms of one run, e.g. one batch job)
 #   python3 htof-param.py <tag> "<label>" <dir>[,<dir>...] <run> [run ...] [--nofill] [--ref <tag>] [--maxdev <f>]
@@ -27,7 +27,7 @@ NPED = 30000  # events for the pedestal of the run (path-length correction of th
 
 def load_band(tag):
     # pion dE/dx band (p, mean, sigma per slice) and the n-sigma window of the beam time
-    b = json.load(open(f'{HERE}/result/dedx_pion_band_{tag}.json'))
+    b = json.load(open(f'{HERE}/result/pion-sel/dedx_pion_band_{tag}.json'))
     return b['p'], b['mean'], b['sigma'], b['nsig']
 
 
@@ -206,7 +206,7 @@ def main():
                              fp=fp, fm=fm)
     # channels without a valid fit: reference (HodoParam_htof_<ref> of --ref, else HodoParam_0), MIP - pedestal
     # scaled by the median ratio over the fitted U/D channels
-    ra = a0 if rtag is None else read_param(f'{HERE}/result/HodoParam_htof_{rtag}')[0]
+    ra = a0 if rtag is None else read_param(f'{HERE}/result/param/HodoParam_htof_{rtag}')[0]
     fb_kg = statistics.median([(r['mip'] - r['ped']) / (ra[k][1] - ra[k][0]) for k, r in res.items()
                             if r['mip'] == r['mip'] and k[1] < 2] or [1.])
     if maxdev is not None:
@@ -219,7 +219,7 @@ def main():
     print(f'{tag}: fallback {rtag or "HodoParam_0"}: MIP scale {fb_kg:.3f}; '
           f'MIP fallback {sum(r["mip"] != r["mip"] for k, r in res.items() if k[1] < 2)}')
     # outputs
-    with open(f'{HERE}/result/HodoParam_htof_{tag}', 'w') as o:
+    with open(f'{HERE}/result/param/HodoParam_htof_{tag}', 'w') as o:
         o.write(f'# HTOF rows ({label}, htof-param.py, runs {" ".join(map(str, done))}); TDC rows from htof-time.py\n')
         o.write('#CId\tPlId\tSegId\tAorT\tUorD\tp0\tp1\n')
         for s in range(NSEG):
@@ -231,7 +231,7 @@ def main():
         for s in range(NSEG):
             for u in range(3):
                 o.write(f'5\t0\t{s}\t1\t{u}\t{t0[s, u][0]:.1f}\t{t0[s, u][1]}\n')
-    with open(f'{HERE}/result/htof_param_{tag}.tsv', 'w') as o:
+    with open(f'{HERE}/result/adc/htof_param_{tag}.tsv', 'w') as o:
         o.write(f'# {label}: HTOF ADC calibration (htof-param.py), runs {" ".join(map(str, done))}\n')
         o.write('seg\tUDS\tped\tped_sigma\tped_P0\tmip_fit\tmip_P0\tn_pi\tmip_param\n')
         for s in range(NSEG):
@@ -251,7 +251,7 @@ def main():
                     if m == m:
                         dm.append((m - a0[(s, u)][0]) / (R['mip'] - R['ped']))
         stab[r] = (statistics.median(dm) if dm else float('nan'), len(dm))
-    with open(f'{HERE}/result/htof_param_{tag}_runs.tsv', 'w') as o:
+    with open(f'{HERE}/result/adc/htof_param_{tag}_runs.tsv', 'w') as o:
         o.write('run\tmip_rel_median\tn_ch\n')
         for r in done:
             o.write(f'{r}\t{stab[r][0]:.4f}\t{stab[r][1]}\n')
@@ -263,7 +263,7 @@ def plot(tag, base, label, res, a0, tot, stab):
         ROOT.gStyle.SetLabelFont(132, a); ROOT.gStyle.SetTitleFont(132, a)
     ROOT.gStyle.SetTitleFont(132, ''); ROOT.gStyle.SetLegendFont(132); ROOT.gStyle.SetPaperSize(20, 20)
     c = ROOT.TCanvas('c', '', 800, 800); pages, keep = [], []
-    pre = f'{HERE}/result/htof_param_{tag}'
+    pre = f'{HERE}/result/adc/htof_param_{tag}'
 
     def page():
         e = f'{pre}_{len(pages):03d}.eps'; c.Print(e); pages.append(e)
@@ -304,7 +304,7 @@ def plot(tag, base, label, res, a0, tot, stab):
     g.SetMarkerStyle(20); g.Draw('P')
     l = ROOT.TLine(-0.5, 1, len(runs) - 0.5, 1); l.SetLineStyle(2); l.Draw(); keep += [frm, g, l]; page()
     # pion selection pages (htof-pion-sel.py, same runs), before the fits per segment
-    psel = f'{HERE}/result/htof_pion_sel_{base}.pdf'
+    psel = f'{HERE}/result/pion-sel/htof_pion_sel_{base}.pdf'
     if os.path.exists(psel):
         pages.append(psel)
     # fits per segment: rows U, D, S; columns pedestal, MIP

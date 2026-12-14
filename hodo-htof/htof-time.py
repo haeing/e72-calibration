@@ -4,7 +4,7 @@
 # same run, for the BH2 time0 of the event). No track selection: the time of an HTOF hit is taken relative to
 # the BH2 time0 (time0 + time0_seg_corr), which removes the trigger timing; the fast-particle peak is used.
 #   hits:     first TDC hit inside USER HTOF_TDC (U, D) or 680k-712k ch (S); U and D both required for the
-#             mean time; t = TDC * -0.0009765625 ns (p0 = 0), dE in MIP from result/HodoParam_htof_<tag>
+#             mean time; t = TDC * -0.0009765625 ns (p0 = 0), dE in MIP from result/param/HodoParam_htof_<tag>
 #             (ADC pedestal and MIP of htof-param.py)
 #   walk:     mean time MT - time0 = T + (w_U(dE_U) + w_D(dE_D)) / 2, w(x) = a / sqrt(x - b) - a / sqrt(1 - b)
 #             (zero at 1 MIP, b fixed to 0 for stability); w_U and w_D are fitted alternately (4 iterations) to the fast peak of
@@ -16,8 +16,8 @@
 #             in every segment; Tref = median over the Nov 2025 segments of the mean time minus time0 with the
 #             HodoParam_0 offsets (the time convention of HodoParam_0 is kept, now relative to BH2)
 #   PHC:      Type 1, ctime = time - p0 / sqrt(|dE - p1|) + p2 with p0 = a, p1 = b, p2 = a / sqrt(1 - b)
-# Output per beam time <tag>: result/HodoParam_htof_<tag> (TDC rows replaced), result/HodoPHCParam_htof_<tag>
-# (HTOF rows), result/htof_time_<tag>.tsv, result/htof_time_<tag>.pdf; hit trees per run in
+# Output per beam time <tag>: result/param/HodoParam_htof_<tag> (TDC rows replaced), result/param/HodoPHCParam_htof_<tag>
+# (HTOF rows), result/time/htof_time_<tag>.tsv, result/time/htof_time_<tag>.pdf (--out <dir>: all in <dir>); hit trees per run in
 # <data>/time/<tag>/run0NNNN.root.
 #
 #   python3 htof-time.py fill <tag> <dir> <run>          (hit tree of one run, e.g. one batch job)
@@ -164,17 +164,17 @@ def main():
     args = sys.argv[1:]
     if args[0] == 'fill':
         fill(args[1], args[2], int(args[3])); return
-    tref, outd = None, f'{HERE}/result'
+    tref, outd, pard = None, f'{HERE}/result/time', f'{HERE}/result/param'
     if '--tref' in args:
         i = args.index('--tref'); tref = float(args[i + 1]); del args[i:i + 2]
     if '--out' in args:
-        i = args.index('--out'); outd = args[i + 1]; del args[i:i + 2]
+        i = args.index('--out'); outd = pard = args[i + 1]; del args[i:i + 2]
     tag, label, data, runs = args[0], args[1], args[2], [int(r) for r in args[3:]]
     ROOT.gROOT.SetBatch(True); ROOT.gStyle.SetOptStat(0); ROOT.gStyle.SetPaperSize(20, 20)
     for a in 'XYZ':
         ROOT.gStyle.SetLabelFont(132, a); ROOT.gStyle.SetTitleFont(132, a)
     ROOT.gStyle.SetTitleFont(132, ''); ROOT.gStyle.SetLegendFont(132); ROOT.gStyle.SetPalette(ROOT.kBird)
-    par = f'{HERE}/result/HodoParam_htof_{tag}'
+    par = f'{HERE}/result/param/HodoParam_htof_{tag}'
     ra, rt = read_param(par); a0, t0p = read_param(P0)
     D, nrun = load(data, tag.split('-')[0], runs)
     print(f'{tag}: {nrun} runs, {len(D["seg"])} hits')
@@ -223,16 +223,16 @@ def main():
             new_t[s, u] = sh / GAIN if good else rt[s, u][0]
             a, bb = (p[0], p[1]) if good and math.isfinite(p[2]) else (0., 0.)
             phc[s, u] = (a, bb, a / math.sqrt(1 - bb) if a else 0.)
-    os.makedirs(outd, exist_ok=True)
+    os.makedirs(outd, exist_ok=True); os.makedirs(pard, exist_ok=True)
     lines = open(par).read().splitlines(True)
-    with open(f'{outd}/HodoParam_htof_{tag}', 'w') as o:
+    with open(f'{pard}/HodoParam_htof_{tag}', 'w') as o:
         for l in lines:
             x = l.split()
             if len(x) == 7 and x[0] == '5' and x[3] == '1':
                 s, u = int(x[2]), int(x[4])
                 l = '\t'.join(x[:5] + [f'{new_t[s, u]:.1f}', x[6]]) + '\n'
             o.write(l)
-    with open(f'{outd}/HodoPHCParam_htof_{tag}', 'w') as o:
+    with open(f'{pard}/HodoPHCParam_htof_{tag}', 'w') as o:
         o.write(f'# HTOF time walk ({label}, htof-time.py): ctime = time - p0/sqrt(|dE-p1|) + p2, dE in MIP\n')
         o.write('#CId\tPlId\tSegId\tUorD\tType\tnParam\tp0\tp1\tp2\n')
         for s in range(NSEG):

@@ -4,7 +4,7 @@
 #               on the same or an adjacent segment (same first, then closest in time); the segment must
 #               have an HTOF hit (match_hit_seg >= 0) and a valid incidence angle
 #   pion:       TPC dE/dx within -2 to +1.5 sigma of the pion band fitted in the data of the beam time
-#               (result/dedx_pion_band_<tag>.json, tpc-calib/htof-adc/dedx-pion-band.py); the analyzer PID
+#               (result/pion-sel/dedx_pion_band_<tag>.json, tpc-calib/htof-adc/dedx-pion-band.py); the analyzer PID
 #               word 1 is shown for comparison only (it expects the band at the wrong dE/dx scale)
 #   used (htof-param.py): pions not beam / accidental with 0.3 < p < 0.8 GeV/c
 # Pages: TPC dE/dx vs q p of matched tracks and of the pions; momentum of the pions (beam / other, cut);
@@ -48,7 +48,7 @@ def main():
             if os.path.exists(f):
                 t.Add(f); break
     ped, mip = {}, {}
-    for l in open(f'{HERE}/result/HodoParam_htof_{tag}'):
+    for l in open(f'{HERE}/result/param/HodoParam_htof_{tag}'):
         x = l.split()
         if len(x) == 7 and x[0] == '5' and x[3] == '0':
             ped[int(x[2]), int(x[4])] = float(x[5]); mip[int(x[2]), int(x[4])] = float(x[6])
@@ -68,7 +68,7 @@ def main():
     }''')
     m = 'match_hit_seg>=0 && extrap_cos_incidence>0'
     import json
-    bd = json.load(open(f'{HERE}/result/dedx_pion_band_{tag}.json'))
+    bd = json.load(open(f'{HERE}/result/pion-sel/dedx_pion_band_{tag}.json'))
     arr = lambda a: '{' + ','.join(f'{x:.5f}' for x in a) + '}'
     ROOT.gInterpreter.Declare(f'''
     bool htofBand_{tag}(double p, double de) {{
@@ -85,7 +85,7 @@ def main():
     c = ROOT.TCanvas('c', '', 800, 800); c.SetRightMargin(0.13); c.SetLeftMargin(0.14); pages, keep = [], []
 
     def page():
-        e = f'{HERE}/result/htof_pion_sel_{tag}_{len(pages)}.eps'; c.Print(e); pages.append(e)
+        e = f'{HERE}/result/pion-sel/htof_pion_sel_{tag}_{len(pages)}.eps'; c.Print(e); pages.append(e)
     # selection flow: tracks left after each requirement
     c.Clear(); c.SetLogy()
     steps = (('HTOF match', m), ('dE/dx pion band', pi), ('not beam / accidental', nb), ('0.3 < p < 0.8 GeV/c', sel))
@@ -204,10 +204,10 @@ def main():
     lg.AddEntry(ha, 'PID pion', 'l'); lg.AddEntry(hn, 'not beam', 'l'); lg.AddEntry(hs_, 'not beam, p > 0.3 GeV/c (used)', 'l'); lg.Draw()
     keep += [ha, hn, hs_, lg]; page(); c.SetLogy(0)
     subprocess.run(['gs', '-q', '-dNOPAUSE', '-dBATCH', '-dEPSCrop', '-dAutoRotatePages=/None', '-sDEVICE=pdfwrite',
-                    f'-sOutputFile={HERE}/result/htof_pion_sel_{tag}.pdf'] + pages, check=True)
+                    f'-sOutputFile={HERE}/result/pion-sel/htof_pion_sel_{tag}.pdf'] + pages, check=True)
     for e in pages:
         os.remove(e)
-    print(f'result/htof_pion_sel_{tag}.pdf ({len(pages)} pages)')
+    print(f'result/pion-sel/htof_pion_sel_{tag}.pdf ({len(pages)} pages)')
 
 
 if __name__ == '__main__':

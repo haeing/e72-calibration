@@ -14,8 +14,8 @@ pion band of a `<base>-<range>` tag are those of `<base>`.
 
 - pedestal: Gaussian core (+-1.5 sigma) of the ADC of events without a TDC hit in the channel
 - pion sample: HTOF-matched tracks, not beam / accidental, 0.3 < p < 0.8 GeV/c, TPC dE/dx within -2..+1.5 sigma
-  of the pion band of the beam time (`result/dedx_pion_band_<base>.json`, from `tpc-calib/htof-adc`);
-  figures `htof-pion-sel.py` (`result/htof_pion_sel_<base>.pdf`)
+  of the pion band of the beam time (`result/pion-sel/dedx_pion_band_<base>.json`, from `tpc-calib/htof-adc`);
+  figures `htof-pion-sel.py` (`result/pion-sel/htof_pion_sel_<base>.pdf`)
 - MIP: maximum of a Landau fit of (ADC - ped_run) |cos incidence| of the pion sample, ped_run = pedestal of the
   first 30000 events of the run (in Nov 2026 up to ~50 ch away from the HodoParam_0 pedestal)
 - failed fits: reference (HodoParam_0, or `--ref`) scaled by the median MIP ratio; `nov2026-04541_05000` also
@@ -46,7 +46,34 @@ python3 htof-time.py <tag> "<label>" $D <runs> --tref 0.139      # each tag
 
 ## Output (`result/`)
 
-- `HodoParam_htof_<tag>`, `HodoPHCParam_htof_<tag>`: HTOF rows in analyzer format
-- `htof_param_<tag>.pdf/.tsv`: pedestal and MIP vs HodoParam_0, MIP per run (`_runs.tsv`), pion selection, fits
-  per segment
-- `htof_time_<tag>.pdf/.tsv`: T, sigma, delta, walk and offsets per channel, fits per segment
+- `param/`: `HodoParam_htof_<tag>`, `HodoPHCParam_htof_<tag>`: HTOF rows in analyzer format (merged into param-e72
+  HDPRM / HDPHC by `../hodo-param/make-hodo-run-params.py`)
+- `adc/`: `htof_param_<tag>.pdf/.tsv`: pedestal and MIP vs HodoParam_0, MIP per run (`_runs.tsv`), pion selection,
+  fits per segment
+- `time/`: `htof_time_<tag>.pdf/.tsv`: T, sigma, delta, walk and offsets per channel, fits per segment
+- `pion-sel/`: `dedx_pion_band_<base>.json`, `htof_pion_sel_<base>.pdf`: TPC pion band and MIP sample selection
+- `mev/`: `htof_mev_<tag>.pdf`: MIP -> MeV per segment from TPC protons (param-e72 `files/HTOFMEV`, made in
+  `tpc-calib/htof-trigb`: `mip-mev.py`, `mipscale.py`, `final.py`). Birks kB = 0.17 mm/MeV from the p dependence of
+  the protons (`kb-fit.py`). Per segment: measured (flag 0), nearest period with a measurement scaled by the period
+  values (flag 2), period value (flag 1); method in the wiki page HTOF-MIP-and-MeV
+- `hist/<base>/`: histograms per run (not tracked)
+- `trig/`: HTOF trigger efficiency (made in `tpc-calib/htof-trigb`, copied by `final.py`), see below
+
+## HTOF trigger (`result/trig/`)
+
+TRIG-A = KBeam x /KVC x HTOF Mp >= 2 (trig_pat 16), TRIG-B = KBeam x /KVC x HTOF forward, segments 9-29 (trig_pat 17),
+both prescale 1 in the physics runs. dE = sqrt(dE_U dE_D) [MIP of `param/HodoParam_htof_<tag>`], MeV with the
+MIP -> MeV of param-e72 `files/HTOFMEV` (TRIG-B: per segment, TRIG-A: period value). Runs 4336, 4338, 4342, 4349,
+4351 (not E72, other trigger) are excluded.
+
+- Periods: the HTOF parameter ranges (`nov2025`, `apr2026`, `nov2026-04292_04540`, `nov2026-04541_05000`); for TRIG-A
+  also `nov2025-early` (runs 2284, 2290): segment 0 counts in Mp there and not from run 2349 (`triga_run.pdf`).
+  Segment 5 never counts in Mp. Runs 2485-2487 have TRIG-B not from the HTOF forward segments (`trigb_run.pdf`,
+  `triga_run.pdf`).
+- `trigb_run.pdf`, `triga_run.pdf`: per run and segment, TRIG-B threshold / HTOF hit peak (gain) and the TRIG-A
+  fraction of in-time probe hits, lines at the period boundaries
+- `trigb_de_<tag>.pdf`: TRIG-B efficiency vs dE per segment (in-time events), erf fit
+- `triga_de_<tag>.pdf`, `triga_summary.pdf`: HTOF Mp efficiency vs dE per segment (TDC U-and-D hit fraction x
+  TRIG-A fraction of in-time hits), coincidence window
+- `trig_htof_summary.pdf`, `trig_htof_sim.tsv`: thresholds and plateaus per period and segment for the simulation
+  (`fwd_x0_p`: TRIG-B threshold as proton deposit, no Birks)
